@@ -1,0 +1,323 @@
+---
+title: "Glioblastoma_scRNAseq_CellChat"
+format: html
+editor: visual
+---
+
+## 1. Setup
+
+```{r}
+# Set a fixed random seed to make permutation based results reproducible
+the.seed <- 42
+set.seed(the.seed)
+
+# Load the packages required for single-cell data manipulation, visualisation and cell cell communication inference
+suppressPackageStartupMessages({
+  library(Seurat)
+  library(dplyr)
+  library(ggplot2)
+  library(CellChat)
+})
+```
+
+```{r}
+# Define the sample identifier used to construct input and output file paths
+sample.name <- "brain_DV200"
+```
+
+## 2. Biological rationale
+
+Glioblastoma progression depends not only on malignant cells but also on reciprocal interactions between tumour cells and the surrounding immune and vascular compartments. The previous analyses identified several malignant transcriptional states, heterogeneous tumour-associated macrophage populations and small T/NK-cell compartment.
+
+CellChat was used to explore whether these populations express compatible ligand-recepetor pairs. For each pair of cell groups, CellChat integrates the expression of a **ligand** in a potential sender population with the expression of its **receptor** in a potential receiver population. The inferred interactions are then grouped into **signalling pathways**.
+
+Several biologically motivated hypotheses were examined:
+
+1.  **OSM-OSMR signalling from TAMs to MES-like tumour cells** : This pathway has been associated with macrophage induced mesenchymal like transitions in glioblastoma (Hara et al., Cancer Cell 2021).
+
+2.  **SPP1-CD44 signalling from TAMs to tumour cells.** `SPP1` was expressed by several TAM populations, whereas `CD44` was associated with the mesenchymal-like tumour programme.
+
+3.  **VEGF signalling towards vascular cells.** Hypoxic TAMs and MES-like tumour cells expressed hypoxia- and angiogenesis-associated genes, suggesting potential communication with the vascular compartment.
+
+4.  **Immune-regulatory interactions.** PD-L1–PD-1 and CD47–SIRPA were examined as candidate mechanisms of T-cell inhibition and macrophage evasion, respectively.
+
+CellChat provides a transcriptome-based prediction of communication potential. Expression of a compatible ligand–receptor pair does not demonstrate physical contact, functional signalling or a causal biological effect.
+
+## 3. Definition of the cell populations
+
+The tumour state annotations and the refined TME annotations were combined to define the populations included in the communication analysis.
+
+Only malignant cells assigned to the MES-like, AC-like or NPC-like states were retained. OPC-like tumour cells were excluded because their small number would make group-level communication estimates unstable. Low-quality myeloid cells affected by ambient RNA were also excluded.
+
+The analysis additionally included T/NK cells, vascular cells and oligodendrocytes with a non-malignant CNV profile. Oligodendrocytes provide a non-malignant brain-cell comparator, whereas vascular cells and immune cells represent relevant components of the tumour microenvironment.
+
+```{r}
+# Load the state-annotated Seurat object
+load(paste0('../data/processed_data/', sample.name, '_STATES.rda'))
+
+# Load the refined myeloid and T/NK-cell annotations
+load(paste0('../data/processed_data/', sample.name, '_TME.rda')) 
+
+# Initialise an empty group assignment for every cell in the complete dataset
+group <- rep(NA_character_, ncol(sobjFiltrd))
+names(group) <- colnames(sobjFiltrd)
+
+# Select malignant cells assigned to one of the three sufficiently represented Neftel-like tumour states
+is_tumour <- sobjFiltrd$cnv_status == "Malignant" & sobjFiltrd$neftel_state %in% c("MES-like", "AC-like", "NPC-like")
+
+# Combine the tumour identity and transcriptional state into one label
+group[is_tumour] <- paste("Tumour", sobjFiltrd$neftel_state[is_tumour])
+
+# Transfer the refined TAM annotations while excluding the low-quality population affected by ambient non-myeloid RNA
+tam <- myeloid$tam_type[myeloid$tam_type != "Low quality / ambient RNA"]
+group[names(tam)] <- tam
+
+# Retain non-malignant immune, vascular and oligodendrocyte populations
+for (ct in c("T/NK cells", "Vascular", "Oligodendrocytes")) {
+  group[sobjFiltrd$celltype == ct & sobjFiltrd$cnv_status == "Normal"] <- ct
+}
+# Store the final CellChat group assignment in the Seurat metadata
+sobjFiltrd$cellchat_group <- group
+
+# Exclude cells that were not assigned to one of the selected populations
+cc_obj <- subset(sobjFiltrd, cells = names(group)[!is.na(group)])
+
+# Check the number of cells retained in each communication group
+table(cc_obj$cellchat_group)
+```
+
+This filtering strategy focuses the analysis on the tumour–immune–vascular ecosystem while avoiding very small or technically unreliable groups. The resulting group sizes should nevertheless be considered when interpreting communication strength, because the populations are not equally represented.
+
+## 4. Inference of cell-cell communication
+
+CellChatDB contains curated ligand-receptor interactions organised into **secreted signalling**, **extracellular-matrix–receptor interactions (ECM-receptor)** and **direct cell–cell contacts**. Non-protein signalling interactions were not included (`subsetDB` removes the "Non-protein Signaling" part by default).
+
+The analysis was performed using normalised RNA expression. Overexpressed ligands and receptors were identified within each cell group before estimating communication probabilities. The trimean estimator was used to obtain robust group-level expression estimates, although this approach may reduce sensitivity to signals expressed by only a small subset of cells.
+
+Interactions involving populations with fewer than ten cells were removed. Communication probabilities were subsequently aggregated at the signalling pathway level, and network centrality was calculated to describe potential sender and receiver roles.
+
+```{r}
+# Create the CellChat object from normalised RNA expression and the cell-group annotations defined above
+cellchat <- createCellChat(object = GetAssayData(cc_obj, layer = "data"),
+                           meta = cc_obj@meta.data, group.by = "cellchat_group")
+
+# Use the curated human protein-signalling interaction database
+cellchat@DB <- subsetDB(CellChatDB.human)
+
+# Run the analysis sequentially to avoid platform-dependent parallelisation problems
+future::plan("sequential")
+
+# Retain the signalling genes represented in the dataset
+cellchat <- subsetData(cellchat)
+
+# Identify ligands and receptors overexpressed in each cell population
+cellchat <- identifyOverExpressedGenes(cellchat)
+
+# Identify candidate ligand–receptor pairs supported by the expression data
+cellchat <- identifyOverExpressedInteractions(cellchat)
+
+# Estimate communication probabilities using robust average expression
+cellchat <- computeCommunProb(cellchat, type = "triMean", seed.use = the.seed)
+
+# Remove interactions involving groups with fewer than ten cells
+cellchat <- filterCommunication(cellchat, min.cells = 10)
+
+# Aggregate ligand–receptor interactions into signalling pathways
+cellchat <- computeCommunProbPathway(cellchat)
+
+# Summarise the number and combined weight of interactions between every pair of populations
+cellchat <- aggregateNet(cellchat)
+
+# Estimate the relative sender and receiver roles of each population
+cellchat <- netAnalysis_computeCentrality(cellchat, slot.name = "netP")
+
+# Extract the complete interaction table for pathway-specific analyses
+df_net <- subsetCommunication(cellchat)
+
+# Report the number of inferred ligand–receptor interactions
+nrow(df_net)
+
+# Report the number of signalling pathways retained by CellChat
+length(cellchat@netP$pathways)
+```
+
+The analysis identified **3,066 candidate ligand receptor interactions** distributed across **83 signalling pathways**. These predictions provide a global description of communication potential, but their biological relevance must be evaluated pathway by pathway.
+
+## 5. Global network
+
+```{r}
+#| fig-width: 12
+#| fig-height: 6
+
+# Use cell-group size to scale the network nodes
+group_size <- as.numeric(table(cellchat@idents))
+
+# Compare the number of inferred interactions with their aggregated strength
+par(mfrow = c(1, 2), xpd = TRUE)
+
+netVisual_circle(cellchat@net$count, vertex.weight = group_size, weight.scale = TRUE, label.edge = FALSE, title.name = "Number of interactions")
+
+netVisual_circle(cellchat@net$weight, vertex.weight = group_size, weight.scale = TRUE, label.edge = FALSE, title.name = "Interaction strength")
+```
+
+```{r}
+#| fig-width: 12
+#| fig-height: 7
+
+# Compare the relative contribution of each population as a potential signalling source and as a potential signalling target
+netAnalysis_signalingRole_heatmap(cellchat, pattern = "outgoing", height = 14) +
+  netAnalysis_signalingRole_heatmap(cellchat, pattern = "incoming", height = 14)
+```
+
+**Observations**
+
+The two circular networks represent complementary properties. The first summarises **how many ligand–receptor pairs were inferred between each pair of populations**, whereas the second represents **their aggregated communication probability**.
+
+**Vascular cells** participated in a large number of predicted interactions, including extracellular-matrix pathways such as collagen, laminin and fibronectin signalling. These broad pathways probably reflect the structural and extracellular-matrix-producing functions of vascular and mural cells.
+
+**AC-like and MES-like tumour cells** displayed stronger predicted incoming signalling than NPC-like cells.
+
+However, the global network is dominated by broadly expressed pathways and does not by itself identify the most biologically specific interactions.
+
+The following analyses therefore focus on tumour–TAM communication and on the hypotheses defined above.
+
+## 6. Reciprocal communication between TAMs and tumour cells
+
+TAMs can influence tumour cell state through inflammatory cytokines, chemokines, growth factors and extracellular-matrix-associated signals. Conversely, tumour derived signals can modify **macrophage recruitment** and **activation**. The two directions of communication were therefore examined separately.
+
+```{r}
+#| fig-width: 12
+#| fig-height: 10
+
+# Define the four biologically interpretable TAM populations
+tam_groups <- c("Activated TAM", "Microglia-like TAM", "Hypoxic TAM", "MRC1+ BDM")
+
+# Define the three sufficiently represented malignant states
+tumour_groups <- c("Tumour MES-like", "Tumour AC-like", "Tumour NPC-like")
+
+# Display ligand–receptor interactions predicted from TAM populations towards malignant cells
+netVisual_bubble(cellchat, sources.use = tam_groups, targets.use = tumour_groups,
+                 remove.isolate = TRUE, angle.x = 45, title.name = "TAM → tumour")
+```
+
+**Observations**
+
+- **SPP1–CD44 was the dominant predicted TAM-to-tumour interaction**. It was particularly prominent from activated, hypoxic and microglia-like TAMs towards MES-like tumour cells, with slightly weaker predictions towards AC-like cells.
+
+- `CD44` acted as a recurrent predicted receptor for several ligands, including SPP1, LGALS9, FN1 and MIF. Its expression in MES-like cells is consistent with their ability to receive macrophage- and extracellular-matrix-associated signals. Nevertheless, these predictions do not demonstrate that CD44 activation causes the mesenchymal state.
+
+- Additional candidate interactions included MIF-CD74/CXCR4, GRN-SORT1, CXCL12-CXCR4 and PDGFB-PDGFRA. These pathways may contribute to immune regulation, chemotaxis or tumour-cell support, but they were weaker than SPP1–CD44 in this dataset.
+
+```{r}
+#| fig-width: 12
+#| fig-height: 10
+
+# Display interactions predicted from malignant states towards TAM populations
+netVisual_bubble(cellchat, sources.use = tumour_groups, targets.use = tam_groups,
+                 remove.isolate = TRUE, angle.x = 45, title.name = "Tumour → TAM")
+```
+
+The reverse analysis illustrates that communication is potentially bidirectional. Tumour-derived ligands may participate in the recruitment or transcriptional modulation of macrophages, while TAM-derived signals may influence malignant-cell programmes. Because this analysis is based on a single time point, the direction of the ligand–receptor pair should not be interpreted as evidence of temporal or causal direction.
+
+## 7. Testing the hypotheses
+
+### Evaluation of the candidate pathways
+
+The candidate pathways were extracted from the complete CellChat interaction table. Both their permutation based statistical support and their communication probability were considered. These two quantities should not be confused: an interaction can be statistically detected while having a very small estimated strength.
+
+```{r}
+# Define the signalling pathways corresponding to the biological hypotheses
+hyp_pathways <- c("OSM", "SPP1", "VEGF", "PD-L1", "SIRP")
+
+# Extract the relevant ligand–receptor interactions and order them by pathway and estimated communication probability
+hyp <- df_net %>%
+  filter(pathway_name %in% hyp_pathways) %>%
+  select(source, target, interaction_name, pathway_name, prob, pval) %>%
+  arrange(pathway_name, desc(prob))
+
+# Display the pathway-specific interaction table
+knitr::kable(hyp, digits = 4)
+
+# # Check which candidate pathways were retained in the aggregated network
+hyp_pathways %in% cellchat@netP$pathways
+```
+
+```{r}
+#| fig-width: 7
+#| fig-height: 7
+
+# Visualise the global network of every candidate pathway that was detected by CellChat
+for (p in intersect(hyp_pathways, cellchat@netP$pathways)) {
+  netVisual_aggregate(cellchat, signaling = p, layout = "circle")}
+```
+
+## 8. Gene expression
+
+The CD47–SIRPA interaction was not represented as a ligand–receptor pair in the version of the human CellChat database used here. Expression of the two genes was therefore examined directly.
+
+This expression analysis only evaluates whether the ligand and receptor are present in compatible populations. It does not provide a CellChat communication probability and cannot establish functional CD47–SIRPA signalling.
+
+```{r}
+#| fig-width: 10
+#| fig-height: 4
+
+# Use the CellChat populations as identities for expression visualisation
+Idents(cc_obj) <- "cellchat_group"
+
+# Examine the expression of the ligands and receptors involved in the predefined biological hypotheses
+DotPlot(cc_obj, features = c("CD47", "SIRPA", "CD274", "PDCD1", "OSM", "OSMR", "SPP1", "CD44", "VEGFA", "KDR", "FLT1")) + RotatedAxis()
+```
+
+## 9. Summary of the candidate pathways
+
+| Hypothesis | CellChat result | Interpretation |
+|------------------------|------------------------|------------------------|
+| SPP1–CD44, TAM → tumour | Strongly detected; communication probabilities around 0.3 | **Supported as a major candidate interaction.** Several TAM populations were predicted to signal towards MES-like and AC-like cells. |
+| VEGF, tumour or TAM → vascular | Detected, particularly through VEGFA–FLT1 | **Supported as an angiogenesis-associated candidate pathway.** MES-like tumour cells and hypoxic TAMs were among the predicted sources. |
+| OSM–OSMR, TAM → MES-like | Statistically detected from activated TAMs, but quantitatively weak, with probabilities ranging from approximately 0.0018 to 0.0028. | **Detected but quantitatively weak.** The estimated strength was approximately two orders of magnitude lower than SPP1–CD44. |
+| PD-L1–PD-1, tumour or TAM → T/NK | Not retained as a CellChat pathway | **Not supported in this dataset.** `PDCD1` was detected in part of the T/NK compartment, whereas `CD274` expression was very limited. |
+| CD47–SIRPA, tumour → TAM | Not represented in the CellChatDB interaction set used here | **Expression-compatible but not tested by CellChat.** `CD47` and `SIRPA` were expressed in compatible populations. |
+
+CellChat reported permutation p-values of zero for these OSM interactions. This indicates that the p-values were below the resolution of the permutation procedure and should not be interpreted as exact zero probabilities.
+
+## 10. Biological interpretation
+
+The strongest result was the predicted SPP1–CD44 communication from TAM populations towards MES-like and AC-like tumour cells. This interaction is compatible with a macrophage-associated microenvironment supporting mesenchymal and extracellular-matrix-related tumour programmes. However, the present analysis cannot establish whether SPP1–CD44 signalling induces or maintains these states.
+
+VEGF signalling was mainly directed towards the vascular compartment, with MES-like tumour cells and hypoxic TAMs among the predicted sources. Together with the hypoxia-associated transcriptional programmes identified previously, this result is consistent with coordinated hypoxia and angiogenesis within the tumour microenvironment.
+
+These results support the hypothesis of a hypoxia-associated tumour–myeloid–vascular ecosystem. Nevertheless, the term “hypoxic niche” remains an interpretation because spatial proximity between these populations was not measured.
+
+OSM–OSMR signalling was statistically detected but had a very low communication probability compared with SPP1–CD44. Therefore, the OSM pathway described in other glioblastoma studies is transcriptionally compatible with this sample but does not appear to be a dominant interaction.
+
+No clear PD-L1–PD-1 pathway was inferred. This result should not be interpreted as evidence that immune-checkpoint activity is absent, because the T/NK compartment contained only 45 cells and ligand expression may be affected by transcript dropout or by the targeted Flex gene panel.
+
+## 11. Limitations
+
+- CellChat infers communication from group-level ligand and receptor expression. It does not demonstrate physical contact, protein abundance, receptor activation or a functional response.
+
+- Statistical significance is obtained by permutation of cells within this single sample. Cells are not independent biological replicates, and the permutation p-values do not establish reproducibility between patients.
+
+- Spatial information was not available. Therefore, the predicted sender and receiver populations are not known to be located next to one another.
+
+- The trimean estimator favours signals consistently expressed across a population and may miss ligands expressed by a small cell subset.
+
+- The analysis was performed on a targeted Flex expression panel. Interactions involving genes absent from the panel cannot be detected.
+
+- Some populations were small, particularly the 45 T/NK cells and 80 MRC1-positive BDM cells, reducing sensitivity for these groups.
+
+- CellChat predictions are affected by the composition and annotation of the selected populations. Exclusion of low-quality cells improves interpretability but may also remove genuine biological signals.
+
+Overall, this analysis should be interpreted as a prioritisation of candidate communication pathways for future validation rather than as direct evidence of functional cell-cell interactions.
+
+## 12. Save
+
+```{r}
+# Save the complete CellChat object for downstream synthesis without having to repeat the computational analysis
+saveRDS(cellchat, paste0('../data/processed_data/', sample.name, '_cellchat.rds'))
+```
+
+```{r}
+# Record the R version and package versions used for reproducibility
+sessionInfo()
+```
