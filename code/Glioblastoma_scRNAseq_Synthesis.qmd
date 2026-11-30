@@ -4,41 +4,49 @@ subtitle: "Synthesis and conclusion"
 ---
 
 ```{r}
+# Load the packages required to manipulate the processed objects and reproduce the main figures of the analysis
 suppressPackageStartupMessages({
   library(Seurat)
   library(dplyr)
   library(ggplot2)
   library(CellChat)
 })
+
+# Define the sample identifier used in the processed data filenames
 sample.name <- "brain_DV200"
 
-load(paste0('../data/processed_data/', sample.name, '_STATES.rda'))  # sobjFiltrd
-load(paste0('../data/processed_data/', sample.name, '_TME.rda'))     # myeloid, tcells
+# Load the complete Seurat object containing the CNV classification and malignant cell transcriptional states (sobjfiltered)
+load(paste0('../data/processed_data/', sample.name, '_STATES.rda'))  
+
+# Load the refined myeloid and T/NK cell object
+load(paste0('../data/processed_data/', sample.name, '_TME.rda'))     
+
+# Load the completed cell cell communication analysis
 cellchat <- readRDS(paste0('../data/processed_data/', sample.name, '_cellchat.rds'))
 ```
 
 ## Question
 
-A glioblastoma contains **tumour cells**, found in several transcriptional states, and a **tumour microenvironment (TME)** dominated by macrophages. We asked : **in this tumour, which tumour states are present, what microenvironment surrounds them, and which signals might connect them ?**
+A glioblastoma contains **malignant cells**, occupying several transcriptional states, and a complex **tumour microenvironment (TME)** dominated by myeloid cells. We asked : **in this tumour, which malignant states are present, which immune and stromal population compose the microenvironment, and which ligand receptor interactions may connect them ?**
 
 ## Data
 
 -   10x Genomics public dataset *Mixture of Lung Cancer and Glioblastoma FFPE Tissues Dissociated Manually or using gentleMACS Dissociator, Multiplexed Samples, 4 Probe Barcodes* (Chromium Flex, probe-based chemistry, Cell Ranger 7.1.0).
 
--   We analysed **one sample : the glioblastoma, manual dissociation** (probe barcode BC3). There is no replicate, so all the results describe this tumour only.
+-   We analysed **one manually dissociated glioblastoma sample** associated with probe barcode BC3. There is no biological replicate, so all the results describe this tumour and should be considered hypothesis generating.
 
 ## Pipeline
 
 | Step | Report | Main tools | Output |
 |------------------------|------------------------|------------------------|------------------------|
-| 1\. Quality control | [QC](Glioblastoma_scRNAseq_QC.html) | Seurat, scDblFinder | `r ncol(sobjFiltrd)` cells kept |
-| 2\. Clustering & annotation | [Clustering](Glioblastoma_scRNAseq_Clustering.html) | Seurat, SingleR, GBmap label transfer, markers | 11 clusters annotated |
-| 3\. Malignant cells | [CNV](Glioblastoma_scRNAseq_CNV.html) | inferCNV (chr7 gain / chr10 loss) | Malignant / normal call per cell |
-| 4\. Tumour states | [States](Glioblastoma_scRNAseq_States.html) | Neftel et al. 2019 meta-modules, GO (g:Profiler) | MES / AC / NPC / OPC-like states |
-| 5\. Microenvironment | [TME](Glioblastoma_scRNAseq_TME.html) | Sub-clustering, markers, GO (g:Profiler) | TAM sub-populations, T cell profile |
-| 6\. Communication | [CellChat](Glioblastoma_scRNAseq_CellChat.html) | CellChat v2 | Ligand-receptor signals |
+| 1\. Quality control | [QC](Glioblastoma_scRNAseq_1_QC.html) | Seurat, scDblFinder | `r ncol(sobjFiltrd)` predicted singlets retained |
+| 2\. Clustering & annotation | [Clustering](Glioblastoma_scRNAseq_2_Clustering.html) | Seurat, SingleR, GBmap label transfer, markers | 11 annotated populations  |
+| 3\. Malignant cells | [CNV](Glioblastoma_scRNAseq_3_CNV.html) | inferCNV (chr7 gain / chr10 loss) | Operational malignant or normal status per cell |
+| 4\. Tumour states | [States](Glioblastoma_4_scRNAseq_States.html) | Neftel et al. 2019 meta-modules, cell cycle scores GO (g:Profiler) | MES-like, AC-like, NPC-like and OPC-like states |
+| 5\. Microenvironment | [TME](Glioblastoma_scRNAseq_5_TME.html) | Myeloid reclustering, module scores, markers, GO (g:Profiler) | TAM sub-populations, exploratory T/NK cell profile |
+| 6\. Communication | [CellChat](Glioblastoma_scRNAseq_6_CellChat.html) | CellChat v2 | Candidate Ligand-receptor interactions |
 
-QC thresholds : more than 800 genes and 1000 UMI per cell, less than 10% mitochondrial reads, doublets removed with scDblFinder.
+Quality control thresholds were selected from the observed distributions : more than 800 genes and 1000 UMIs per cell and less than 10% mitochondrial transcript per cell. Putative doublets were removed with scDblFinder.
 
 ## 1. Cell types
 
