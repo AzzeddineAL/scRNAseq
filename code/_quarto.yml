@@ -3,13 +3,13 @@ project:
   output-dir: ../report
   render:
     # pipeline order : each document uses the objects saved by the previous ones
-    - Glioblastoma_scRNAseq_QC.qmd
-    - Glioblastoma_scRNAseq_Clustering.qmd
-    - Glioblastoma_scRNAseq_CNV.qmd
-    - Glioblastoma_scRNAseq_States.qmd
-    - Glioblastoma_scRNAseq_TME.qmd
-    - Glioblastoma_scRNAseq_CellChat.qmd
-    - Glioblastoma_scRNAseq_Synthesis.qmd
+    - Glioblastoma_scRNAseq_1_QC.qmd
+    - Glioblastoma_scRNAseq_2_Clustering.qmd
+    - Glioblastoma_scRNAseq_3_CNV.qmd
+    - Glioblastoma_scRNAseq_4_States.qmd
+    - Glioblastoma_scRNAseq_5_TME.qmd
+    - Glioblastoma_scRNAseq_6_CellChat.qmd
+    - Glioblastoma_scRNAseq_7_Synthesis.qmd
 
 author:
   - Azzeddine ALILICHE
