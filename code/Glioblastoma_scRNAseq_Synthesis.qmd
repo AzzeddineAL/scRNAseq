@@ -50,13 +50,18 @@ Quality control thresholds were selected from the observed distributions : more 
 
 ## 1. Cell types
 
+Final cell identities were assigned by combining data-driven cluster markers, canonical markers, SingleR predictions, GBmap label transfer and manual curation. Tumour related annotations were subsequently evaluated using inferred chromosomal alterations.
+
 ```{r}
 #| fig-width: 8
 #| fig-height: 6
+
+# Visualise the final cell type annotations on the global UMAP
 DimPlot(sobjFiltrd, group.by = "celltype", label = TRUE, repel = TRUE) + NoLegend()
 ```
 
 ```{r}
+# summarise the abundance and relative proportion of each annotated population
 sobjFiltrd@meta.data %>%
   count(celltype, name = "n") %>%
   mutate(pct = round(100 * n / sum(n), 1)) %>%
@@ -64,16 +69,22 @@ sobjFiltrd@meta.data %>%
   knitr::kable(col.names = c("Cell type", "n", "% of cells"))
 ```
 
-The sample contains tumour cells, macrophages (myeloid), vascular cells, T/NK cells and a large part of infiltrated brain tissue (neurons, oligodendrocytes, astrocytes, OPC).
+The sample contains malignant cells enriched clusters, myeloid cells, vascular cells, T/NK cells and non malignant neural or glial populations, including neurons, oligodendrocytes, astrocytes and olidendrocyte progenitor cells. These normal brain populations provide useful internal references for the CNV analysis.
 
 ## 2. Malignant cells (inferCNV)
 
+Transcriptomic annotation alone cannot prove malignancy because glioblastoma cells can resemble normal neural or glial lineages. inferCNV was therefore used to estimate large scale chromosomal expression patterns relative to selected non malignat reference populations.
+
 ```{r}
+# Display the inferCNV heatmap generated during the CNV analysis
 knitr::include_graphics("../data/infercnv_out/infercnv.png")
 ```
 
 ```{r}
+# Define the non malignant population used to calibrate the CNV score
 ref_groups <- c("Oligodendrocytes", "Myeloid", "T/NK cells", "Vascular")
+
+# Summarise the operational malignant classification and the median chromosome 7 and chromosome 10 signals for each annotated population
 sobjFiltrd@meta.data %>%
   mutate(group = ifelse(celltype %in% ref_groups, "Reference", "Tested")) %>%
   group_by(group, celltype) %>%
@@ -86,19 +97,25 @@ sobjFiltrd@meta.data %>%
   knitr::kable(col.names = c("Group", "Cell type", "n", "% malignant", "Median chr7", "Median chr10"))
 ```
 
--   The tumour clusters carry the **classic glioblastoma signature, chr7 gain and chr10 loss**, plus a chr13 loss and a focal chr12 gain, most likely an **MDM2 amplification** (MDM2 is highly expressed in tumour cells only).
+- Most NPC-like and MES-like tumour cells displayed the characteristic glioblastoma associated combination of *** chromosome 7 gain and chromosome 10 loss**.
 
--   The OPC cluster is mostly normal, and the neurons, astrocytes and reference cells are flat.
+-   The OPC cluster was predominantly classified as non malignant, while neurons, astrocytes and reference populations had substantially lower CNV scores.
 
--   **`r sum(sobjFiltrd$cnv_status == "Malignant")` cells are called malignant** and used for the tumour state analysis.
+-   **`r sum(sobjFiltrd$cnv_status == "Malignant")` cells are operationally classified as malignant** and used for the tumour state analysis.
+
+A chromosome 12 signal accompanied by increased `MDM2` expression was observed in tumour cells. This is compatible with a possible MDM2 associated amplification, but RNA expression and smoothed inferCNV profiles cannot etablish a focal DNA amplification. DNA level validation would be required.
 
 ## 3. Tumour states (Neftel et al. 2019)
+
+The operationally malignant cells were scored using the glioblastoma meta-modules described by Neftel et al. These scores represent the transcriptional programme most strongly expressed by each cell and should not be interpreted as fixed because glioblastoma states can be continuous and plastic.
 
 ```{r}
 #| fig-width: 7
 #| fig-height: 6
+# Retain malignant cells with an assigned Neftel like state
 tum <- sobjFiltrd@meta.data %>% filter(!is.na(neftel_state))
 
+# Reproduce the two dimentional representation derived from the relative Neftel meta modul scores
 ggplot(tum, aes(x = neftel_x, y = neftel_y, colour = neftel_state)) +
   geom_point(size = 0.6) +
   geom_hline(yintercept = 0) + geom_vline(xintercept = 0) +
@@ -109,6 +126,7 @@ ggplot(tum, aes(x = neftel_x, y = neftel_y, colour = neftel_state)) +
 ```
 
 ```{r}
+# Summarise the abundance and cycling fraction of each tumour state
 tum %>%
   group_by(neftel_state) %>%
   summarise(n = n(),
@@ -124,21 +142,26 @@ tum %>%
 | AC-like | Gliogenesis, glial cell differentiation | ATP1A2, BCAN, KCNJ10, AQP1 |
 | NPC-like | Neurogenesis, epigenetic regulation, cell cycle | CRABP1, ONECUT2, GRIK2, CPLX1 |
 
--   The tumour combines **three main states : MES-like, NPC-like and AC-like**. OPC-like cells are almost absent.
+-   The tumour contains **three main states : MES-like, NPC-like and AC-like**. Only **`r sum(tum$neftel_state == "OPC-like")` cells** were classified as OPC-like. This small group was not interpreted further because it may include normal OPCs close to the CNV threshold.
 
--   **AC-like and MES-like cells form a continuum**, while NPC-like cells form a distinct group that contains most of the cycling cells.
+-   **AC-like and MES-like cells form a continuum**, whereas NPC-like cells are more distinct and contains **`r sum(tum$neftel_state == "NPC-like" & tum$cycling)` of the `r sum(tum&cycling)` cycling malignant cells**.
 
--   **The MES-like cells are hypoxic** : hypoxia is the strongest GO signal of the whole analysis.
+-  MES-like marker genes were strongly enriched for hypoxia and angiogenesis associated process. This supports a hypoxia associated transcriptional programme but does not establish the anatomical location of these cells.
 
 ## 4. Microenvironment
+
+The immune microenvironment was dominated by myeloid cells. Non malignant myeloid cells were analysed separately to evaluate their transcriptional similarity to resident microglia or recruited bone marrow derived macrophage and to identify functional TAM programmes.
 
 ```{r}
 #| fig-width: 7
 #| fig-height: 5
+
+# Visualise the refined TAM annotations on the myeloid UMAP
 DimPlot(myeloid, group.by = "tam_type", label = TRUE, repel = TRUE) + NoLegend() + ggtitle("TAM sub-populations")
 ```
 
 ```{r}
+# Summarise the abundance and predicted BDM-like fraction of each myeloid subpopulation
 myeloid@meta.data %>%
   group_by(tam_type) %>%
   summarise(n = n(), pct_BDM_like = round(100 * mean(origin == "BDM-like"))) %>%
@@ -146,20 +169,35 @@ myeloid@meta.data %>%
   knitr::kable(col.names = c("TAM sub-population", "n", "% BDM-like"))
 ```
 
--   About **`r round(100 * mean(myeloid$origin == "BDM-like"))`% of the TAMs look bone marrow-derived** (BDM), the others microglia-like.
+-   Approximately **`r round(100 * mean(myeloid$origin == "BDM-like"))`% of the myeloid cells had stronger bone marrow-derived** (BDM) associated programme, whereas **`r round(100 * mean(myeloid$origin == "Microglia-like"), 1)`%** had a stronger microglial programme. These scores reflect transcriptional similarity rather than experimentally confirmed developmental origin.
 
--   Three TAM sub-populations : **microglia-like TAMs**, **hypoxic TAMs** (VEGFA, ADM, SLC2A1, SPP1) and **MRC1+ BDM** (CD163, MRC1, SIGLEC1). One sub-cluster was set aside, it is made of low quality macrophages with ambient tumour RNA.
+-  Four interpretable TAM populations were identified: **activated TAMs**, **microglia-like TAMs**, **hypoxic TAMs** and **MRC1-positive BDMs**. A fifth cluster contained low-quality cells affected by ambient or phagocytosed non-myeloid RNA and was excluded from CellChat.
 
--   The TAMs lean towards an **immunosuppressive profile** (CD163, SPP1, MRC1 high, IL1B and TNF low).
+-   Hypoxic TAMs expressed `ADM`, `VEGFA`, `SLC2A1`, `EGLN3`, `NDRG1` and `ANGPTL4`, whereas MRC1-positive BDMs expressed an immunoregulatory macrophage-associated programme. Marker expression is compatible with these functions but does not directly demonstrate them.
 
--   **`r ncol(tcells)` T cells only** : cytotoxic genes but almost no IFNG, no proliferation and exhaustion markers in part of the cells, a "cold" immune environment.
+-   Only **`r ncol(tcells)` non-malignant T/NK cells** were available. Cytotoxicity and memory-associated genes were detected, together with exhaustion-associated markers in subsets of cells, but `IFNG` was rare and `MKI67` was not detected. These observations are compatible with a sparse and poorly active lymphoid compartment but do not establish functional exhaustion.
 
 ## 5. Communication between the tumour and its microenvironment
+
+CellChat was used to prioritise candidate ligand-receptor interactions among the three main malignant states, four interpretable TAM populations, T/NK cells, vascular cells and oligodendrocytes. CellChat estimates communication potential from group-level RNA expression; it does not demonstrate spatial proximity, protein activity or a causal biological response.
+
+```{r}
+# Extract the complete CellChat interaction table and report the dimensions of the inferred communication network
+df_net <- subsetCommunication(cellchat)
+
+data.frame(candidate_interactions = nrow(df_net), signalling_pathways = length(cellchat@netP$Pathways)) %>% knitr::kable(col.names = c("Candidate interactions", "Signalling pathways"))
+```
 
 ```{r}
 #| fig-width: 9
 #| fig-height: 5
-netVisual_bubble(cellchat, sources.use = c("Microglia-like TAM", "Hypoxic TAM", "MRC1+ BDM"),
+
+# Define the four TAM populations and the three malignant states retained in the communication analysis
+tam_groups <- c("Activated TAM", "Microglia-like TAM", "Hypoxic TAM", "MRC1+ BDM")
+tumour_groups <- c("Tumour MES-like", Tumour AC-like", Tumour NPC-like")
+
+# Visualise SPPA signalling from all interpretable TAM populations towards the malignant cell states
+netVisual_bubble(cellchat, sources.use = tam_groups,
                  targets.use = c("Tumour MES-like", "Tumour AC-like", "Tumour NPC-like"),
                  signaling = "SPP1", remove.isolate = TRUE, angle.x = 45, title.name = "SPP1 : TAM → tumour")
 ```
@@ -167,45 +205,60 @@ netVisual_bubble(cellchat, sources.use = c("Microglia-like TAM", "Hypoxic TAM", 
 ```{r}
 #| fig-width: 7
 #| fig-height: 5
-netVisual_bubble(cellchat, targets.use = "Vascular", signaling = "VEGF",
+
+# Focus the VEGF network on tumour and TAM sources predicted to signal towards the vascular compartment
+netVisual_bubble(cellchat, sources.use = c(tumour_groups, tam_groups) targets.use = "Vascular", signaling = "VEGF",
                  remove.isolate = TRUE, angle.x = 45, title.name = "VEGF : → vascular cells")
 ```
 
 | Hypothesis | Result |
 |------------------------------------|------------------------------------|
-| SPP1 → CD44 (TAM → tumour) | **Supported** : strongest TAM → tumour signal, towards MES-like and AC-like cells |
-| VEGF (hypoxic niche → vessels) | **Supported** : VEGFA → FLT1, mostly from MES-like cells and hypoxic TAMs |
-| OSM → OSMR (TAM → MES-like, Hara et al. 2021) | **Not detected** : OSMR on MES-like cells, but OSM low in TAMs |
-| PD-L1 → PD-1 | **Not detected** : PD-L1 almost absent |
-| CD47 → SIRPA | **Compatible, not tested** (not in CellChatDB) |
+| SPP1 → CD44 (TAM → tumour) | **Strongly predicted** : The dominant TAM to tumour interaction, mainly towards MES-like and AC-like cells |
+| VEGF (tumour or TAM → vascular) | **Predicted** : VEGFA → VEGFR1, with MES-like cells and hypoxic TAMs among the strongest sources |
+| OSM → OSMR (activated TAM → MES-like, Hara et al. 2021) | **Detected but quantitatively weak** : probabilities around 0.002, approximately two orders of magnitude below the strongest SPP1-CD44 interactions |
+| PD-L1 → PD-1 | **Not retained as CellChat pathway** : PD-L1 expression was very limited, but low expression and the small T/NK-cell population reduce sensitivity |
+| CD47 → SIRPA | **Expression compatible, but not tested**: because this interaction was not represented in the CellChatDB version used here |
+
+The saved CellChat object contained **`r nrow(def_net)` candidate ligand receptor interactions across `r length(cellchat@netP$pathways)` signalling pathways**. SPP1-CD44 was the dominant predicted TAM to tumour interaction. Activated, hypoxic and microglia like TAMs showed the strongest predictions towards MES-like tumour cells, with slightly weaker predictions towards AC-like cells.
+
+VEGF signalling was mainly directed towards vascular cells, with MES-like tumour cells and hypoxic TAMs among the principal predicted sources. OSM signalling was statistically detected from activated TAMs but was qauntitatively weak. CellChat p-value reported as zero indicate value below the resolution of the permutation procedure, they should not be interpreted as exact zero probailities or as evidence of reproductibility across patients.
 
 ## Conclusion
 
-In this glioblastoma, the inferCNV analysis confirmed the malignant cells by the classic chr7 gain and chr10 loss, with a probable MDM2 amplification. The tumour cells are found in **three main states** : NPC-like cells, which form a distinct and proliferating group, and AC-like and MES-like cells, which form a continuum, in line with the plasticity described by Neftel et al.
+In this glioblastoma, CNV-based scoring operationally identified **`r sum(sobjFiltrd$cnv_status == "Malignant")` malignant cells**, supported by the characteristic chromosome 7-gain/chromosome 10-loss pattern. A chromosome 12 and `MDM2` expression signal suggested a possible MDM2-associated amplification, but this hypothesis requires DNA-level validation.
 
-**Hypoxia is the common thread of the tumour-microenvironment relationship.** The MES-like tumour cells and a population of hypoxic TAMs share the same hypoxia program and probably live in the same poorly oxygenated areas. Both send pro-angiogenic VEGFA signals to the vascular cells, and the TAMs signal to the MES-like cells through **SPP1 → CD44**, an axis linked to the mesenchymal phenotype and to immunosuppression in glioma.
+The malignant cells were dominated by **three transcriptional programmes**: NPC-like cells formed a relatively distinct and proliferative group, whereas AC-like and MES-like cells formed a continuum consistent with tumour-state plasticity.
 
-The microenvironment is dominated by **macrophages, mostly bone marrow-derived and immunosuppressive**, while T cells are rare and poorly active, the "cold" profile typical of glioblastoma. The OSM → OSMR mechanism proposed by Hara et al. was not detected, either a feature of this tumour or a sensitivity limit of the data.
+Hypoxia-associated transcription was a common feature of MES-like tumour cells and one BDM-enriched TAM population. Both were predicted to send VEGF signals towards vascular cells, while TAM-derived **SPP1–CD44** was the strongest candidate interaction towards MES-like and AC-like tumour cells.
 
-**Model for this tumour** : a hypoxic niche in which MES-like tumour cells and hypoxic, immunosuppressive TAMs interact through SPP1 – CD44 and jointly drive angiogenesis through VEGFA, in a microenvironment with little anti-tumour immune activity.
+Together, these results are consistent with a **hypoxia-associated tumour-myeloid-vascular ecosystem**. The term “hypoxic niche” remains a working model because spatial proximity was not measured. Likewise, ligand-receptor coexpression does not demonstrate that SPP1–CD44 or VEGF signalling is functionally active or causally responsible for the observed cellular states.
+
+The immune compartment was dominated by macrophages with heterogeneous activation, microglial, hypoxic and MRC1-positive programmes. T/NK cells were rare and showed limited evidence of strong activity. This is compatible with limited antitumour lymphoid activity but does not establish functional immune suppression or T-cell exhaustion.
 
 ## Limits
 
--   **A single tumour, a single sample** : no biological replicate, the results are descriptive and generate hypotheses, they cannot be generalised to glioblastoma. Cells of one sample are not independent, so the p-values (DE, GO) are inflated.
+-    **A single tumour, a single sample:** there is no biological replication, so the findings cannot be generalised to glioblastoma patients. Cells from this sample are not independent patient-level replicates, and differential-expression or GO p-values do not provide between-patient statistical evidence.
 
--   **Dissociated FFPE tissue** : the proportions of cell types depend on the dissociation, and ambient RNA from tumour cells contaminates other cells (e.g. GFAP in macrophages).
+-   **Dissociated FFPE tissue:** cell proportions may be influenced by tissue processing, and ambient or phagocytosed RNA can blur cell-type profiles.
 
--   **Probe-based chemistry (Flex)** : only the genes of the probe panel are measured, lowly expressed genes (e.g. OSM) can be missed.
+-   **Probe-based chemistry:** only genes represented by the Flex panel can be measured, and lowly expressed genes may be affected by transcript dropout.
 
--   **Predictions from RNA** : malignant calls (inferCNV), states (module scores) and communications (CellChat) are inferred from expression, not measured directly. Spatial proximity is unknown.
+-   **Predictions from RNA:** malignancy, tumour states, macrophage origin and cell-cell communication are inferred from expression rather than measured directly. Spatial proximity is unknown.
 
 ## Perspectives
 
 -   Analyse the second glioblastoma sample of the dataset (gentleMACS dissociation) to check that the results are not driven by the dissociation method.
 
--   Confirm the hypoxic niche and the SPP1 – CD44 axis on tissue (immunostaining, spatial transcriptomics), and the MDM2 amplification on DNA.
+-   Evaluate the proposed hypoxia-associated ecosystem and the SPP1–CD44 axis using immunostaining, spatial transcriptomics or multiplex imaging, and test the possible MDM2-associated amplification at the DNA level.
 
 -   Compare with a multi-patient cohort (e.g. GBmap) to see whether this MES / hypoxic profile is frequent.
+
+## Reproducibility information
+
+```{r}
+# Record the R and package versions used to render this synthesis
+sessionInfo()
+```
 
 ## References
 
