@@ -42,7 +42,7 @@ A glioblastoma contains **malignant cells**, occupying several transcriptional s
 | 1\. Quality control | [QC](Glioblastoma_scRNAseq_1_QC.html) | Seurat, scDblFinder | `r ncol(sobjFiltrd)` predicted singlets retained |
 | 2\. Clustering & annotation | [Clustering](Glioblastoma_scRNAseq_2_Clustering.html) | Seurat, SingleR, GBmap label transfer, markers | 11 annotated populations  |
 | 3\. Malignant cells | [CNV](Glioblastoma_scRNAseq_3_CNV.html) | inferCNV (chr7 gain / chr10 loss) | Operational malignant or normal status per cell |
-| 4\. Tumour states | [States](Glioblastoma_4_scRNAseq_States.html) | Neftel et al. 2019 meta-modules, cell cycle scores GO (g:Profiler) | MES-like, AC-like, NPC-like and OPC-like states |
+| 4\. Tumour states | [States](Glioblastoma_scRNAseq_4_States.html) | Neftel et al. 2019 meta-modules, cell cycle scores GO (g:Profiler) | MES-like, AC-like, NPC-like and OPC-like states |
 | 5\. Microenvironment | [TME](Glioblastoma_scRNAseq_5_TME.html) | Myeloid reclustering, module scores, markers, GO (g:Profiler) | TAM sub-populations, exploratory T/NK cell profile |
 | 6\. Communication | [CellChat](Glioblastoma_scRNAseq_6_CellChat.html) | CellChat v2 | Candidate Ligand-receptor interactions |
 
@@ -97,7 +97,7 @@ sobjFiltrd@meta.data %>%
   knitr::kable(col.names = c("Group", "Cell type", "n", "% malignant", "Median chr7", "Median chr10"))
 ```
 
-- Most NPC-like and MES-like tumour cells displayed the characteristic glioblastoma associated combination of *** chromosome 7 gain and chromosome 10 loss**.
+- Most NPC-like and MES-like tumour cells displayed the characteristic glioblastoma associated combination of ***chromosome 7 gain and chromosome 10 loss**.
 
 -   The OPC cluster was predominantly classified as non malignant, while neurons, astrocytes and reference populations had substantially lower CNV scores.
 
@@ -144,7 +144,7 @@ tum %>%
 
 -   The tumour contains **three main states : MES-like, NPC-like and AC-like**. Only **`r sum(tum$neftel_state == "OPC-like")` cells** were classified as OPC-like. This small group was not interpreted further because it may include normal OPCs close to the CNV threshold.
 
--   **AC-like and MES-like cells form a continuum**, whereas NPC-like cells are more distinct and contains **`r sum(tum$neftel_state == "NPC-like" & tum$cycling)` of the `r sum(tum&cycling)` cycling malignant cells**.
+-   **AC-like and MES-like cells form a continuum**, whereas NPC-like cells are more distinct and contains **`r sum(tum$neftel_state == "NPC-like" & tum$cycling)` of the `r sum(tum$cycling)` cycling malignant cells**.
 
 -  MES-like marker genes were strongly enriched for hypoxia and angiogenesis associated process. This supports a hypoxia associated transcriptional programme but does not establish the anatomical location of these cells.
 
@@ -185,7 +185,7 @@ CellChat was used to prioritise candidate ligand-receptor interactions among the
 # Extract the complete CellChat interaction table and report the dimensions of the inferred communication network
 df_net <- subsetCommunication(cellchat)
 
-data.frame(candidate_interactions = nrow(df_net), signalling_pathways = length(cellchat@netP$Pathways)) %>% knitr::kable(col.names = c("Candidate interactions", "Signalling pathways"))
+data.frame(candidate_interactions = nrow(df_net), signalling_pathways = length(cellchat@netP$pathways)) %>% knitr::kable(col.names = c("Candidate interactions", "Signalling pathways"))
 ```
 
 ```{r}
@@ -194,9 +194,9 @@ data.frame(candidate_interactions = nrow(df_net), signalling_pathways = length(c
 
 # Define the four TAM populations and the three malignant states retained in the communication analysis
 tam_groups <- c("Activated TAM", "Microglia-like TAM", "Hypoxic TAM", "MRC1+ BDM")
-tumour_groups <- c("Tumour MES-like", Tumour AC-like", Tumour NPC-like")
+tumour_groups <- c("Tumour MES-like", "Tumour AC-like", "Tumour NPC-like")
 
-# Visualise SPPA signalling from all interpretable TAM populations towards the malignant cell states
+# Visualise SPP1 signalling from all interpretable TAM populations towards the malignant cell states
 netVisual_bubble(cellchat, sources.use = tam_groups,
                  targets.use = c("Tumour MES-like", "Tumour AC-like", "Tumour NPC-like"),
                  signaling = "SPP1", remove.isolate = TRUE, angle.x = 45, title.name = "SPP1 : TAM → tumour")
@@ -207,7 +207,7 @@ netVisual_bubble(cellchat, sources.use = tam_groups,
 #| fig-height: 5
 
 # Focus the VEGF network on tumour and TAM sources predicted to signal towards the vascular compartment
-netVisual_bubble(cellchat, sources.use = c(tumour_groups, tam_groups) targets.use = "Vascular", signaling = "VEGF",
+netVisual_bubble(cellchat, sources.use = c(tumour_groups, tam_groups), targets.use = "Vascular", signaling = "VEGF",
                  remove.isolate = TRUE, angle.x = 45, title.name = "VEGF : → vascular cells")
 ```
 
@@ -219,7 +219,7 @@ netVisual_bubble(cellchat, sources.use = c(tumour_groups, tam_groups) targets.us
 | PD-L1 → PD-1 | **Not retained as CellChat pathway** : PD-L1 expression was very limited, but low expression and the small T/NK-cell population reduce sensitivity |
 | CD47 → SIRPA | **Expression compatible, but not tested**: because this interaction was not represented in the CellChatDB version used here |
 
-The saved CellChat object contained **`r nrow(def_net)` candidate ligand receptor interactions across `r length(cellchat@netP$pathways)` signalling pathways**. SPP1-CD44 was the dominant predicted TAM to tumour interaction. Activated, hypoxic and microglia like TAMs showed the strongest predictions towards MES-like tumour cells, with slightly weaker predictions towards AC-like cells.
+The saved CellChat object contained **`r nrow(df_net)` candidate ligand receptor interactions across `r length(cellchat@netP$pathways)` signalling pathways**. SPP1-CD44 was the dominant predicted TAM to tumour interaction. Activated, hypoxic and microglia like TAMs showed the strongest predictions towards MES-like tumour cells, with slightly weaker predictions towards AC-like cells.
 
 VEGF signalling was mainly directed towards vascular cells, with MES-like tumour cells and hypoxic TAMs among the principal predicted sources. OSM signalling was statistically detected from activated TAMs but was qauntitatively weak. CellChat p-value reported as zero indicate value below the resolution of the permutation procedure, they should not be interpreted as exact zero probailities or as evidence of reproductibility across patients.
 
