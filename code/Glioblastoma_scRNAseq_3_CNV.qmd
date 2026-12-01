@@ -285,23 +285,62 @@ A cell was classified as `Malignant` when its chr7–chr10 contrast exceeded the
 This is an operational threshold designed for this dataset. It does not prove malignancy and may fail to identify malignant cells without the classical chr7-gain/chr10-loss profile
 
 ```{r}
-# Identify the cells belonging to the reference populations
-is_reference <- sobjFiltrd$celltype %in% ref_groups
+# Define the populations used as non-malignant references
+ref_groups <- c(
+  "Oligodendrocytes",
+  "Myeloid",
+  "T/NK cells",
+  "Vascular"
+)
 
-# Calculate the 99th percentile of the reference chr7–chr10 distribution
-cnv_threshold <- unname(quantile(sobjFiltrd$chr7_minus_chr10[is_reference],
-                                 probabilities = 0.99,na.rm = TRUE))
+# Identify reference cells
+is_reference <- as.character(sobjFiltrd$celltype) %in% ref_groups
 
-cat("Chr7–chr10 malignancy threshold:",round(cnv_threshold, 4),"\n")
+# Calculate the 99th percentile of the reference distribution
+cnv_threshold <- unname(
+  quantile(
+    sobjFiltrd@meta.data$chr7_minus_chr10[is_reference],
+    probs = 0.99,
+    na.rm = TRUE
+  )
+)
 
-# Assign the operational CNV status
-sobjFiltrd$cnv_status <- ifelse(sobjFiltrd$chr7_minus_chr10 > cnv_threshold, "Malignant", "Normal")
+cat("Chr7-chr10 malignancy threshold:", cnv_threshold, "\n")
 
-# Store the status in a consistent order
-sobjFiltrd$cnv_status <- factor(sobjFiltrd$cnv_status,levels = c("Normal", "Malignant"))
+# Assign the CNV status explicitly in the metadata
+sobjFiltrd@meta.data$cnv_status <- factor(
+  ifelse(
+    sobjFiltrd@meta.data$chr7_minus_chr10 > cnv_threshold,
+    "Malignant",
+    "Normal"
+  ),
+  levels = c("Normal", "Malignant")
+)
 
-# Compare cell-type annotations with the CNV-based status
-table(sobjFiltrd$celltype, sobjFiltrd$cnv_status)
+# Check the resulting classification
+print(table(sobjFiltrd$celltype, sobjFiltrd$cnv_status))
+
+# Check the number of reference cells above the threshold
+reference_check <- table(
+  Reference_status = sobjFiltrd$cnv_status[is_reference]
+)
+
+print(reference_check)
+
+# The 99th-percentile threshold should classify approximately 1%
+# of the pooled reference cells as malignant.
+reference_malignant_percentage <- round(
+  100 * mean(sobjFiltrd$cnv_status[is_reference] == "Malignant"),
+  2
+)
+
+cat(
+  "Percentage of reference cells above the threshold:",
+  reference_malignant_percentage,
+  "%\n"
+)
+
+stopifnot(reference_malignant_percentage < 2)
 ```
 
 ```{r}
