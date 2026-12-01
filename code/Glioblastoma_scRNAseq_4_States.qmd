@@ -144,13 +144,13 @@ knitr::kable(state_summary, col.names = c("Neftel state", "n", "% of tumour cell
 
 **Interpretation**
 
-- **This tumour is dominated by MES-like (\~40%) and NPC-like (\~33%) cells, with a large AC-like part (\~26%)**. OPC-like cells are almost absent (\~1%, 18 cells).
+- **This tumour is dominated by MES-like (\~40%) and NPC-like (\~33%) cells, with a large AC-like part (\~26%)**. OPC-like cells are almost absent (\~1%, 19 cells).
 
 - MES1 is more frequent than MES2. In the paper, MES2 is the module linked to hypoxia (its top gene is HILPDA, a hypoxia-induced gene).
 
 - **Cycling cells are mostly NPC-like** (\~10% of NPC-like cells vs \~2-3% of MES-like and AC-like). This agrees with Neftel et al., where cycling is highest in the OPC-like and NPC-like states.
 
-- The 18 OPC-like cells mostly come from the OPC cluster, where inferCNV called only 16% of the cells malignant. They may be normal OPC slightly above the CNV threshold, so we don't interpret this state.
+- The 19 OPC-like cells mostly come from the OPC cluster, where inferCNV called only 16% of the cells malignant. They may be normal OPC slightly above the CNV threshold, so we don't interpret this state.
 
 **Two-dimensional representation (Neftel Figure 3)**
 
@@ -230,7 +230,7 @@ FeaturePlot(tumour, features = paste0("score_", states), ncol = 3)
 
 ## GO enrichment of the tumour states
 
-To see which biological processes characterise each state in this tumour, we look for the genes over-expressed in each state (vs the other malignant cells) and run a GO enrichment (Biological Process) with g:Profiler. OPC-like cells are excluded (only 18 cells).
+To see which biological processes characterise each state in this tumour, we look for the genes over-expressed in each state (vs the other malignant cells) and run a GO enrichment (Biological Process) with g:Profiler. OPC-like cells are excluded (only 19 cells).
 
 ```{r}
 tumour_go <- subset(tumour, subset = neftel_state != "OPC-like")
