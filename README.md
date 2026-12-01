@@ -6,9 +6,9 @@ This project presents a single-cell RNA sequencing analysis of one glioblastoma 
 
 The main questions were:
 
-1. **Wich malignant and non-malignant cell populations are present in the sample?**
+1. **Which malignant and non-malignant cell populations are present in the sample?**
 2. **Which transcriptional states characterise the malignant cells?**
-3. **What is the composition of the tumour imune microenvironment?**
+3. **What is the composition of the tumour immune microenvironment?**
 4. **Which ligand receptor interactions may connect tumour cells, macrophages and vascular cells?**
 
 ## Data
@@ -23,13 +23,13 @@ Because only one tumour was analysed the cells are not independent biological re
 
 | Step | Quarto Document | Main Methods |
 |---|---|---|
-| 1. Quality control | `code/Glioblastoma_scRNAseq_1_QC.qmd` | Gene, UMI and mitochondrial filters, doublet detection (with scDblFinder) and removal, LogNarmalize |
+| 1. Quality control | `code/Glioblastoma_scRNAseq_1_QC.qmd` | Gene, UMI and mitochondrial filters, doublet detection (with scDblFinder) and removal, LogNormalize |
 | 2. Clustering & annotation | `code/Glioblastoma_scRNAseq_2_Clustering.qmd` | Variable feature selection, PCA, Louvain clustering, UMAP, SingleR, GBmap label transfer and marker based manual curation |
 | 3. CNV-based malignant cell classification | `code/Glioblastoma_scRNAseq_3_CNV.qmd` | inferCNV, chr7 gain / chr10 loss score calibrated on non-malignant reference populations |
 | 4. Malignant transcriptional states | `code/Glioblastoma_scRNAseq_4_States.qmd` | Neftel et al. 2019 meta-modules scores, cell-cycle scores and GO Biological Process enrichment (g:Profiler) |
 | 5. Tumour Microenvironment | `code/Glioblastoma_scRNAseq_5_TME.qmd` | Microglia and BDM associated scores, myeloid reclustering, TAM annotation,GO enrichment and exploratory T/NK-cell marker analysis |
-| 6. Cell-cell communication | `code/Glioblastoma_scRNAseq_6_CellChat.qmd` | CellChat inferance of ligand receptor interactions and signalling pathways |
-| 7. Synthesis | `Glioblastoma_scRNAseq_Synthesis.qmd` | Key results and conclusion |
+| 6. Cell-cell communication | `code/Glioblastoma_scRNAseq_6_CellChat.qmd` | CellChat inference of ligand receptor interactions and signalling pathways |
+| 7. Synthesis | `Glioblastoma_scRNAseq_7_Synthesis.qmd` | Key results and conclusion |
 
 The rendered reports (self-contained HTML) are in [`report/`](report/). Start with `Glioblastoma_scRNAseq_Synthesis.html`. GitHub doesn't display HTML files, so download them and open them in a browser.
 
@@ -76,7 +76,7 @@ The 1 288 operationally malignant cells were scored using the glioblastoma meta-
 - AC-like and MES-like cells formed a transciptional continuum, consistent with tumour-state plasticity.
 - NPC-like cells were more distinct and contained most of the cycling cells.
 - MES-like marker genes were enriched for hypoxia, angiogenesis and wound healing associated processes.
-- The OPC-like group was to small and potentially confounded by normal OPCs close to the CNV threshold, so it was not interpreted further.
+- The OPC-like group was too small and potentially confounded by normal OPCs close to the CNV threshold, so it was not interpreted further.
 
 ### Tumour microenvironment
 
@@ -93,7 +93,7 @@ Myeloid reclustering identified:
 - 108 microglia-like TAMs
 - 84 hypoxic TAMs
 - 80 MRC1 positive BDMs
-- 145 low quality cells affected by ambiant or phagocytosed non myeloid RNA.
+- 145 low quality cells affected by ambient or phagocytosed non myeloid RNA.
 
 The low quality population was excluded from the CellChat analysis. Hypoxic TAMs expressed genes including `ADM`, `VEGFA`, `SLC2A1`, `EGLN3`, `NDRG1` and `ANGPTL4`, whereas the MRC1 positive BDM population expressed an immunoregulatory macrophage associated programme.
 
@@ -115,7 +115,7 @@ Reported permutation p-values of zero indicate values below the resolution of th
 
 The combined results are consistent with a hypoxia associated tumour myeloid vascular ecosystem. MES-like tumour cells and hypoxic TAMs share hypoxia associated transcriptional programmes and predicted to send VEGF signals towards vascular cells. TAM derived SPP1-CD44 signalling may also connect the myeloid compartment with MES-like and AC-like tumour states.
 
-This model remains a hypothesis. The dataset does not contain spatial information, so the inferred populations are not known to be physicaly adjacent, and ligand receptor coexpression does not demonstrate functional or causal signalling.
+This model remains a hypothesis. The dataset does not contain spatial information, so the inferred populations are not known to be physically adjacent, and ligand receptor coexpression does not demonstrate functional or causal signalling.
 
 ## Main limitations
 
@@ -168,7 +168,7 @@ On Windows you also need:
 3. If `gbmap_core_ref.rds` is not already available, build the reduced Seurat reference once. From the `code/` directory, run:
 
    ```bash
-   Rscript ../data/gbmap_core/prep_gbmap_ref.R
+   Rscript prep_gbmap_ref.R
    ```
 The gene-order file used by inferCNV and the Neftel et al. supplementary table are stored in `data/reference/`.
 
