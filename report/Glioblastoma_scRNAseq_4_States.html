@@ -9,7 +9,7 @@
 <meta name="author" content="Azzeddine ALILICHE">
 <meta name="author" content="Anais HLUSZKO">
 <meta name="author" content="Corentin OSTA">
-<meta name="dcterms.date" content="2026-12-01">
+<meta name="dcterms.date" content="2026-12-12">
 
 <title>Glioblastoma_scRNAseq_States</title>
 <style>
@@ -2241,7 +2241,7 @@ vertical-align: -.125em;
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 1, 2026</p>
+      <p class="date">December 12, 2026</p>
     </div>
   </div>
   
@@ -2371,9 +2371,10 @@ G2_M   G2_M      45        45</code></pre>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>tumour <span class="ot">&lt;-</span> <span class="fu">AddModuleScore</span>(tumour, <span class="at">features =</span> modules, <span class="at">name =</span> <span class="st">&quot;neftel_&quot;</span>,</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">nbin =</span> <span class="dv">30</span>, <span class="at">ctrl =</span> <span class="dv">100</span>, <span class="at">seed =</span> the.seed)</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co"># AddModuleScore names the columns neftel_1, neftel_2... we rename them score_MES1, score_NPC1... (not just &quot;NPC1&quot; because NPC1 and NPC2 are also gene names)</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>score_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;neftel_&quot;</span>, <span class="fu">seq_along</span>(modules))</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(tumour<span class="sc">@</span>meta.data)[<span class="fu">match</span>(score_cols, <span class="fu">names</span>(tumour<span class="sc">@</span>meta.data))] <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, <span class="fu">names</span>(modules))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co"># AddModuleScore names the columns neftel_1, neftel_2... we rename them score_MES1, score_NPC1...</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># (not just &quot;NPC1&quot; because NPC1 and NPC2 are also gene names)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>score_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;neftel_&quot;</span>, <span class="fu">seq_along</span>(modules))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(tumour<span class="sc">@</span>meta.data)[<span class="fu">match</span>(score_cols, <span class="fu">names</span>(tumour<span class="sc">@</span>meta.data))] <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, <span class="fu">names</span>(modules))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p><strong>State assignment</strong></p>
@@ -2485,10 +2486,10 @@ G2_M   G2_M      45        45</code></pre>
 </div>
 <p><strong>Interpretation</strong></p>
 <ul>
-<li><p><strong>This tumour is dominated by MES-like (~40%) and NPC-like (~33%) cells, with a large AC-like part (~26%)</strong>. OPC-like cells are almost absent (~1%, 18 cells).</p></li>
+<li><p><strong>This tumour is dominated by MES-like (~40%) and NPC-like (~33%) cells, with a large AC-like part (~26%)</strong>. OPC-like cells are almost absent (~1%, 19 cells).</p></li>
 <li><p>MES1 is more frequent than MES2. In the paper, MES2 is the module linked to hypoxia (its top gene is HILPDA, a hypoxia-induced gene).</p></li>
 <li><p><strong>Cycling cells are mostly NPC-like</strong> (~10% of NPC-like cells vs ~2-3% of MES-like and AC-like). This agrees with Neftel et al., where cycling is highest in the OPC-like and NPC-like states.</p></li>
-<li><p>The 18 OPC-like cells mostly come from the OPC cluster, where inferCNV called only 16% of the cells malignant. They may be normal OPC slightly above the CNV threshold, so we don’t interpret this state.</p></li>
+<li><p>The 19 OPC-like cells mostly come from the OPC cluster, where inferCNV called only 16% of the cells malignant. They may be normal OPC slightly above the CNV threshold, so we don’t interpret this state.</p></li>
 </ul>
 <p><strong>Two-dimensional representation (Neftel Figure 3)</strong></p>
 <ul>
@@ -2622,7 +2623,7 @@ cluster              AC-like MES-like NPC-like OPC-like
 </ul>
 <section id="go-enrichment-of-the-tumour-states" class="level2">
 <h2 class="anchored" data-anchor-id="go-enrichment-of-the-tumour-states">GO enrichment of the tumour states</h2>
-<p>To see which biological processes characterise each state in this tumour, we look for the genes over-expressed in each state (vs the other malignant cells) and run a GO enrichment (Biological Process) with g:Profiler. OPC-like cells are excluded (only 18 cells).</p>
+<p>To see which biological processes characterise each state in this tumour, we look for the genes over-expressed in each state (vs the other malignant cells) and run a GO enrichment (Biological Process) with g:Profiler. OPC-like cells are excluded (only 19 cells).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -2753,7 +2754,7 @@ NPC-like MES-like  AC-like
 <div class="cell-output cell-output-stdout">
 <pre><code>R version 4.6.1 (2026-06-24)
 Platform: aarch64-apple-darwin23
-Running under: macOS Tahoe 26.5.2
+Running under: macOS Tahoe 26.7.3
 
 Matrix products: default
 BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
@@ -3357,221 +3358,222 @@ loaded via a namespace (and not attached):
 <span id="cb36-104"><a href="#cb36-104" aria-hidden="true" tabindex="-1"></a>tumour <span class="ot">&lt;-</span> <span class="fu">AddModuleScore</span>(tumour, <span class="at">features =</span> modules, <span class="at">name =</span> <span class="st">&quot;neftel_&quot;</span>,</span>
 <span id="cb36-105"><a href="#cb36-105" aria-hidden="true" tabindex="-1"></a>                         <span class="at">nbin =</span> <span class="dv">30</span>, <span class="at">ctrl =</span> <span class="dv">100</span>, <span class="at">seed =</span> the.seed)</span>
 <span id="cb36-106"><a href="#cb36-106" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-107"><a href="#cb36-107" aria-hidden="true" tabindex="-1"></a><span class="co"># AddModuleScore names the columns neftel_1, neftel_2... we rename them score_MES1, score_NPC1... (not just &quot;NPC1&quot; because NPC1 and NPC2 are also gene names)</span></span>
-<span id="cb36-108"><a href="#cb36-108" aria-hidden="true" tabindex="-1"></a>score_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;neftel_&quot;</span>, <span class="fu">seq_along</span>(modules))</span>
-<span id="cb36-109"><a href="#cb36-109" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(tumour<span class="sc">@</span>meta.data)[<span class="fu">match</span>(score_cols, <span class="fu">names</span>(tumour<span class="sc">@</span>meta.data))] <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, <span class="fu">names</span>(modules))</span>
-<span id="cb36-110"><a href="#cb36-110" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-111"><a href="#cb36-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-112"><a href="#cb36-112" aria-hidden="true" tabindex="-1"></a>**State assignment**</span>
-<span id="cb36-113"><a href="#cb36-113" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-114"><a href="#cb36-114" aria-hidden="true" tabindex="-1"></a>Each cell is assigned to the meta-module with the highest score (cell cycle modules excluded), then MES1/MES2 are merged into MES-like and NPC1/NPC2 into NPC-like.</span>
-<span id="cb36-115"><a href="#cb36-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-118"><a href="#cb36-118" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-119"><a href="#cb36-119" aria-hidden="true" tabindex="-1"></a>states <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;MES1&quot;</span>, <span class="st">&quot;MES2&quot;</span>, <span class="st">&quot;AC&quot;</span>, <span class="st">&quot;OPC&quot;</span>, <span class="st">&quot;NPC1&quot;</span>, <span class="st">&quot;NPC2&quot;</span>)</span>
-<span id="cb36-120"><a href="#cb36-120" aria-hidden="true" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(tumour<span class="sc">@</span>meta.data[, <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, states)])</span>
-<span id="cb36-121"><a href="#cb36-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-122"><a href="#cb36-122" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_module <span class="ot">&lt;-</span> states[<span class="fu">max.col</span>(sc, <span class="at">ties.method =</span> <span class="st">&quot;first&quot;</span>)]</span>
-<span id="cb36-123"><a href="#cb36-123" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_state <span class="ot">&lt;-</span> <span class="fu">recode</span>(tumour<span class="sc">$</span>neftel_module,</span>
-<span id="cb36-124"><a href="#cb36-124" aria-hidden="true" tabindex="-1"></a>                              <span class="at">MES1 =</span> <span class="st">&quot;MES-like&quot;</span>, <span class="at">MES2 =</span> <span class="st">&quot;MES-like&quot;</span>, <span class="at">AC =</span> <span class="st">&quot;AC-like&quot;</span>,</span>
-<span id="cb36-125"><a href="#cb36-125" aria-hidden="true" tabindex="-1"></a>                              <span class="at">OPC =</span> <span class="st">&quot;OPC-like&quot;</span>, <span class="at">NPC1 =</span> <span class="st">&quot;NPC-like&quot;</span>, <span class="at">NPC2 =</span> <span class="st">&quot;NPC-like&quot;</span>)</span>
-<span id="cb36-126"><a href="#cb36-126" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-127"><a href="#cb36-127" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(tumour<span class="sc">$</span>neftel_state)</span>
-<span id="cb36-128"><a href="#cb36-128" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(tumour<span class="sc">$</span>neftel_state)), <span class="dv">1</span>)</span>
-<span id="cb36-129"><a href="#cb36-129" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-130"><a href="#cb36-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-131"><a href="#cb36-131" aria-hidden="true" tabindex="-1"></a>**Cycling cells**</span>
-<span id="cb36-132"><a href="#cb36-132" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-133"><a href="#cb36-133" aria-hidden="true" tabindex="-1"></a>As in the paper, the distribution of each cell cycle score is fitted to a normal distribution, a cell is cycling if its G1/S or G2/M score is above the P <span class="sc">\&lt;</span> 0.001 threshold.</span>
-<span id="cb36-134"><a href="#cb36-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-137"><a href="#cb36-137" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-138"><a href="#cb36-138" aria-hidden="true" tabindex="-1"></a>is_high <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">pnorm</span>(x, <span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x), <span class="at">lower.tail =</span> <span class="cn">FALSE</span>) <span class="sc">&lt;</span> <span class="fl">0.001</span></span>
-<span id="cb36-139"><a href="#cb36-139" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>cycling <span class="ot">&lt;-</span> <span class="fu">is_high</span>(tumour<span class="sc">$</span>score_G1_S) <span class="sc">|</span> <span class="fu">is_high</span>(tumour<span class="sc">$</span>score_G2_M)</span>
-<span id="cb36-140"><a href="#cb36-140" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-141"><a href="#cb36-141" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(tumour<span class="sc">$</span>neftel_state, tumour<span class="sc">$</span>cycling)</span>
-<span id="cb36-142"><a href="#cb36-142" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-143"><a href="#cb36-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-144"><a href="#cb36-144" aria-hidden="true" tabindex="-1"></a>**Results per state**</span>
-<span id="cb36-145"><a href="#cb36-145" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-148"><a href="#cb36-148" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-149"><a href="#cb36-149" aria-hidden="true" tabindex="-1"></a>state_summary <span class="ot">&lt;-</span> tumour<span class="sc">@</span>meta.data <span class="sc">%&gt;%</span></span>
-<span id="cb36-150"><a href="#cb36-150" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(neftel_state) <span class="sc">%&gt;%</span></span>
-<span id="cb36-151"><a href="#cb36-151" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb36-152"><a href="#cb36-152" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_tumour =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">n</span>() <span class="sc">/</span> <span class="fu">ncol</span>(tumour), <span class="dv">1</span>),</span>
-<span id="cb36-153"><a href="#cb36-153" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_cycling =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(cycling), <span class="dv">1</span>),</span>
-<span id="cb36-154"><a href="#cb36-154" aria-hidden="true" tabindex="-1"></a>            <span class="at">main_module =</span> <span class="fu">names</span>(<span class="fu">which.max</span>(<span class="fu">table</span>(neftel_module)))) <span class="sc">%&gt;%</span></span>
-<span id="cb36-155"><a href="#cb36-155" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n))</span>
-<span id="cb36-156"><a href="#cb36-156" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-157"><a href="#cb36-157" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(state_summary, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Neftel state&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;% of tumour cells&quot;</span>, <span class="st">&quot;% cycling&quot;</span>, <span class="st">&quot;Main module&quot;</span>))</span>
-<span id="cb36-158"><a href="#cb36-158" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-159"><a href="#cb36-159" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-160"><a href="#cb36-160" aria-hidden="true" tabindex="-1"></a>**Interpretation**</span>
-<span id="cb36-161"><a href="#cb36-161" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-162"><a href="#cb36-162" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**This tumour is dominated by MES-like (\~40%) and NPC-like (\~33%) cells, with a large AC-like part (\~26%)**. OPC-like cells are almost absent (\~1%, 18 cells).</span>
-<span id="cb36-163"><a href="#cb36-163" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-164"><a href="#cb36-164" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>MES1 is more frequent than MES2. In the paper, MES2 is the module linked to hypoxia (its top gene is HILPDA, a hypoxia-induced gene).</span>
-<span id="cb36-165"><a href="#cb36-165" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-166"><a href="#cb36-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Cycling cells are mostly NPC-like** (\~10% of NPC-like cells vs \~2-3% of MES-like and AC-like). This agrees with Neftel et al., where cycling is highest in the OPC-like and NPC-like states.</span>
-<span id="cb36-167"><a href="#cb36-167" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-168"><a href="#cb36-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The 18 OPC-like cells mostly come from the OPC cluster, where inferCNV called only 16% of the cells malignant. They may be normal OPC slightly above the CNV threshold, so we don&#39;t interpret this state.</span>
-<span id="cb36-169"><a href="#cb36-169" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-170"><a href="#cb36-170" aria-hidden="true" tabindex="-1"></a>**Two-dimensional representation (Neftel Figure 3)**</span>
-<span id="cb36-171"><a href="#cb36-171" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-172"><a href="#cb36-172" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>y-axis : D = max(OPC, NPC) - max(AC, MES), D <span class="sc">\&gt;</span> 0 for OPC/NPC cells and D <span class="sc">\&lt;</span> 0 for AC/MES cells</span>
-<span id="cb36-173"><a href="#cb36-173" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-174"><a href="#cb36-174" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>x-axis : log2(<span class="sc">\|</span>difference<span class="sc">\|</span> + 1) between the two states of each half, OPC and AC on the left, NPC and MES on the right</span>
-<span id="cb36-175"><a href="#cb36-175" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-178"><a href="#cb36-178" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-179"><a href="#cb36-179" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> tumour<span class="sc">@</span>meta.data</span>
-<span id="cb36-180"><a href="#cb36-180" aria-hidden="true" tabindex="-1"></a>sc_mes <span class="ot">&lt;-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_MES1, md<span class="sc">$</span>score_MES2)</span>
-<span id="cb36-181"><a href="#cb36-181" aria-hidden="true" tabindex="-1"></a>sc_npc <span class="ot">&lt;-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_NPC1, md<span class="sc">$</span>score_NPC2)</span>
-<span id="cb36-182"><a href="#cb36-182" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-183"><a href="#cb36-183" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>D <span class="ot">&lt;-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_OPC, sc_npc) <span class="sc">-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_AC, sc_mes)</span>
-<span id="cb36-184"><a href="#cb36-184" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>x <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(md<span class="sc">$</span>D <span class="sc">&gt;</span> <span class="dv">0</span>,</span>
-<span id="cb36-185"><a href="#cb36-185" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sign</span>(sc_npc <span class="sc">-</span> md<span class="sc">$</span>score_OPC) <span class="sc">*</span> <span class="fu">log2</span>(<span class="fu">abs</span>(sc_npc <span class="sc">-</span> md<span class="sc">$</span>score_OPC) <span class="sc">+</span> <span class="dv">1</span>),</span>
-<span id="cb36-186"><a href="#cb36-186" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sign</span>(sc_mes <span class="sc">-</span> md<span class="sc">$</span>score_AC) <span class="sc">*</span> <span class="fu">log2</span>(<span class="fu">abs</span>(sc_mes <span class="sc">-</span> md<span class="sc">$</span>score_AC) <span class="sc">+</span> <span class="dv">1</span>))</span>
-<span id="cb36-187"><a href="#cb36-187" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_x <span class="ot">&lt;-</span> md<span class="sc">$</span>x</span>
-<span id="cb36-188"><a href="#cb36-188" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_y <span class="ot">&lt;-</span> md<span class="sc">$</span>D</span>
-<span id="cb36-189"><a href="#cb36-189" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-190"><a href="#cb36-190" aria-hidden="true" tabindex="-1"></a>quadrants <span class="ot">&lt;-</span> <span class="fu">annotate</span>(<span class="st">&quot;text&quot;</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">max</span>(<span class="fu">abs</span>(md<span class="sc">$</span>x)), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>) <span class="sc">*</span> <span class="fu">max</span>(<span class="fu">abs</span>(md<span class="sc">$</span>D)),</span>
-<span id="cb36-191"><a href="#cb36-191" aria-hidden="true" tabindex="-1"></a>                      <span class="at">label =</span> <span class="fu">c</span>(<span class="st">&quot;OPC-like&quot;</span>, <span class="st">&quot;NPC-like&quot;</span>, <span class="st">&quot;AC-like&quot;</span>, <span class="st">&quot;MES-like&quot;</span>), <span class="at">hjust =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">fontface =</span> <span class="st">&quot;bold&quot;</span>)</span>
-<span id="cb36-192"><a href="#cb36-192" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-193"><a href="#cb36-193" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(md, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> D, <span class="at">colour =</span> neftel_state)) <span class="sc">+</span></span>
-<span id="cb36-194"><a href="#cb36-194" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb36-195"><a href="#cb36-195" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
-<span id="cb36-196"><a href="#cb36-196" aria-hidden="true" tabindex="-1"></a>  quadrants <span class="sc">+</span> <span class="fu">theme_classic</span>() <span class="sc">+</span></span>
-<span id="cb36-197"><a href="#cb36-197" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Relative meta-module score&quot;</span>, <span class="at">y =</span> <span class="st">&quot;D&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;Neftel state&quot;</span>)</span>
-<span id="cb36-198"><a href="#cb36-198" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-199"><a href="#cb36-199" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(md, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> D, <span class="at">colour =</span> celltype)) <span class="sc">+</span></span>
-<span id="cb36-200"><a href="#cb36-200" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb36-201"><a href="#cb36-201" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
-<span id="cb36-202"><a href="#cb36-202" aria-hidden="true" tabindex="-1"></a>  quadrants <span class="sc">+</span> <span class="fu">theme_classic</span>() <span class="sc">+</span></span>
-<span id="cb36-203"><a href="#cb36-203" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Relative meta-module score&quot;</span>, <span class="at">y =</span> <span class="st">&quot;D&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;Cluster annotation&quot;</span>)</span>
-<span id="cb36-204"><a href="#cb36-204" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-205"><a href="#cb36-205" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(md[<span class="fu">order</span>(md<span class="sc">$</span>cycling), ], <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> D, <span class="at">colour =</span> cycling)) <span class="sc">+</span></span>
-<span id="cb36-206"><a href="#cb36-206" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb36-207"><a href="#cb36-207" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;FALSE&quot;</span> <span class="ot">=</span> <span class="st">&quot;grey80&quot;</span>, <span class="st">&quot;TRUE&quot;</span> <span class="ot">=</span> <span class="st">&quot;red&quot;</span>)) <span class="sc">+</span></span>
-<span id="cb36-208"><a href="#cb36-208" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
-<span id="cb36-209"><a href="#cb36-209" aria-hidden="true" tabindex="-1"></a>  quadrants <span class="sc">+</span> <span class="fu">theme_classic</span>() <span class="sc">+</span></span>
-<span id="cb36-210"><a href="#cb36-210" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Relative meta-module score&quot;</span>, <span class="at">y =</span> <span class="st">&quot;D&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;Cycling&quot;</span>)</span>
-<span id="cb36-211"><a href="#cb36-211" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-212"><a href="#cb36-212" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-213"><a href="#cb36-213" aria-hidden="true" tabindex="-1"></a>**Observations on the 2D plots**</span>
-<span id="cb36-214"><a href="#cb36-214" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-215"><a href="#cb36-215" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The NPC-like cells form a distinct group** in the top-right quadrant, which matches the Tumour NPC-like cluster.</span>
-<span id="cb36-216"><a href="#cb36-216" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-217"><a href="#cb36-217" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The AC-like and MES-like cells form a continuum** in the bottom half : there is no gap between the two states, cells are spread from AC-like to MES-like. The Tumour MES-like cluster covers both quadrants (60% MES-like, 38% AC-like). This fits the AC/MES plasticity described by Neftel et al. : GBmap called this whole cluster MES-like, the Neftel scores show it also contains an AC-like component.</span>
-<span id="cb36-218"><a href="#cb36-218" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-219"><a href="#cb36-219" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Many cells are close to the axes, i.e. between two states : the median difference between the best and the second best score is only \~0.19. We did not call hybrid cells, because the paper&#39;s criteria (e.g. a score <span class="sc">\&gt;</span> 1) depend on their score scale (log2(TPM/10+1)), which is different from ours.</span>
-<span id="cb36-220"><a href="#cb36-220" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-221"><a href="#cb36-221" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The cycling cells (red) are concentrated in the NPC-like quadrant.</span>
-<span id="cb36-222"><a href="#cb36-222" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-223"><a href="#cb36-223" aria-hidden="true" tabindex="-1"></a>**Comparison with the clusters and GBmap**</span>
-<span id="cb36-224"><a href="#cb36-224" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-227"><a href="#cb36-227" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-228"><a href="#cb36-228" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">cluster =</span> tumour<span class="sc">$</span>celltype, <span class="at">neftel =</span> tumour<span class="sc">$</span>neftel_state)</span>
-<span id="cb36-229"><a href="#cb36-229" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-230"><a href="#cb36-230" aria-hidden="true" tabindex="-1"></a><span class="fu">DimPlot</span>(tumour, <span class="at">group.by =</span> <span class="st">&quot;neftel_state&quot;</span>, <span class="at">label =</span> <span class="cn">TRUE</span>, <span class="at">repel =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb36-231"><a href="#cb36-231" aria-hidden="true" tabindex="-1"></a><span class="fu">FeaturePlot</span>(tumour, <span class="at">features =</span> <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, states), <span class="at">ncol =</span> <span class="dv">3</span>)</span>
-<span id="cb36-232"><a href="#cb36-232" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-233"><a href="#cb36-233" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-234"><a href="#cb36-234" aria-hidden="true" tabindex="-1"></a>**Observations**</span>
-<span id="cb36-235"><a href="#cb36-235" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-236"><a href="#cb36-236" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Tumour NPC-like cluster : 74% NPC-like, the rest MES-like (16%) or AC-like (9%).</span>
-<span id="cb36-237"><a href="#cb36-237" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-238"><a href="#cb36-238" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Tumour MES-like cluster : 60% MES-like and 38% AC-like, the AC-like cells are on one side of the cluster on the UMAP.</span>
-<span id="cb36-239"><a href="#cb36-239" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-240"><a href="#cb36-240" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Unclear cluster : a mix of all states (49% MES-like, 30% AC-like, 17% NPC-like), which fits low quality tumour cells with no clear identity.</span>
-<span id="cb36-241"><a href="#cb36-241" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-242"><a href="#cb36-242" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>On the UMAP, the MES1/MES2 and AC scores overlap in the same area, while NPC1/NPC2 are higher in the NPC-like cluster.</span>
-<span id="cb36-243"><a href="#cb36-243" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-244"><a href="#cb36-244" aria-hidden="true" tabindex="-1"></a>**Limits**</span>
-<span id="cb36-245"><a href="#cb36-245" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-246"><a href="#cb36-246" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The state of each cell is the module with the highest score, cells between two states are forced into one of them.</span>
-<span id="cb36-247"><a href="#cb36-247" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-248"><a href="#cb36-248" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A single tumour : the proportions describe this sample only, and depend on the dissociation (some cell states may survive it better than others).</span>
-<span id="cb36-249"><a href="#cb36-249" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-250"><a href="#cb36-250" aria-hidden="true" tabindex="-1"></a><span class="fu">## GO enrichment of the tumour states</span></span>
-<span id="cb36-251"><a href="#cb36-251" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-252"><a href="#cb36-252" aria-hidden="true" tabindex="-1"></a>To see which biological processes characterise each state in this tumour, we look for the genes over-expressed in each state (vs the other malignant cells) and run a GO enrichment (Biological Process) with g:Profiler. OPC-like cells are excluded (only 18 cells).</span>
-<span id="cb36-253"><a href="#cb36-253" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-256"><a href="#cb36-256" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-257"><a href="#cb36-257" aria-hidden="true" tabindex="-1"></a>tumour_go <span class="ot">&lt;-</span> <span class="fu">subset</span>(tumour, <span class="at">subset =</span> neftel_state <span class="sc">!=</span> <span class="st">&quot;OPC-like&quot;</span>)</span>
-<span id="cb36-258"><a href="#cb36-258" aria-hidden="true" tabindex="-1"></a><span class="fu">Idents</span>(tumour_go) <span class="ot">&lt;-</span> <span class="st">&quot;neftel_state&quot;</span></span>
-<span id="cb36-259"><a href="#cb36-259" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-260"><a href="#cb36-260" aria-hidden="true" tabindex="-1"></a>state_markers <span class="ot">&lt;-</span> <span class="fu">FindAllMarkers</span>(tumour_go, <span class="at">only.pos =</span> <span class="cn">TRUE</span>, <span class="at">min.pct =</span> <span class="fl">0.25</span>,</span>
-<span id="cb36-261"><a href="#cb36-261" aria-hidden="true" tabindex="-1"></a>                                <span class="at">logfc.threshold =</span> <span class="fl">0.5</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb36-262"><a href="#cb36-262" aria-hidden="true" tabindex="-1"></a>state_markers <span class="ot">&lt;-</span> state_markers <span class="sc">%&gt;%</span> <span class="fu">filter</span>(p_val_adj <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
-<span id="cb36-263"><a href="#cb36-263" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-264"><a href="#cb36-264" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(state_markers<span class="sc">$</span>cluster)</span>
-<span id="cb36-265"><a href="#cb36-265" aria-hidden="true" tabindex="-1"></a>state_markers <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(cluster) <span class="sc">%&gt;%</span> <span class="fu">slice_max</span>(avg_log2FC, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb36-266"><a href="#cb36-266" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">top_genes =</span> <span class="fu">paste</span>(gene, <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>))</span>
-<span id="cb36-267"><a href="#cb36-267" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-268"><a href="#cb36-268" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-269"><a href="#cb36-269" aria-hidden="true" tabindex="-1"></a>The background (gene universe) is the set of genes detected in the malignant cells, not the whole genome : Flex only measures the genes of its probe panel, using the whole genome would bias the enrichment.</span>
-<span id="cb36-270"><a href="#cb36-270" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-273"><a href="#cb36-273" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-274"><a href="#cb36-274" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gprofiler2)</span>
-<span id="cb36-275"><a href="#cb36-275" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-276"><a href="#cb36-276" aria-hidden="true" tabindex="-1"></a>detected <span class="ot">&lt;-</span> <span class="fu">rownames</span>(tumour_go)[Matrix<span class="sc">::</span><span class="fu">rowSums</span>(<span class="fu">GetAssayData</span>(tumour_go, <span class="at">layer =</span> <span class="st">&quot;counts&quot;</span>) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">&gt;=</span> <span class="dv">10</span>]</span>
-<span id="cb36-277"><a href="#cb36-277" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-278"><a href="#cb36-278" aria-hidden="true" tabindex="-1"></a>gene_lists <span class="ot">&lt;-</span> <span class="fu">split</span>(state_markers<span class="sc">$</span>gene, state_markers<span class="sc">$</span>cluster)</span>
-<span id="cb36-279"><a href="#cb36-279" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-280"><a href="#cb36-280" aria-hidden="true" tabindex="-1"></a>go_states <span class="ot">&lt;-</span> <span class="fu">gost</span>(<span class="at">query =</span> gene_lists, <span class="at">organism =</span> <span class="st">&quot;hsapiens&quot;</span>, <span class="at">sources =</span> <span class="st">&quot;GO:BP&quot;</span>,</span>
-<span id="cb36-281"><a href="#cb36-281" aria-hidden="true" tabindex="-1"></a>                  <span class="at">custom_bg =</span> detected, <span class="at">domain_scope =</span> <span class="st">&quot;custom&quot;</span>,</span>
-<span id="cb36-282"><a href="#cb36-282" aria-hidden="true" tabindex="-1"></a>                  <span class="at">correction_method =</span> <span class="st">&quot;g_SCS&quot;</span>, <span class="at">multi_query =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb36-283"><a href="#cb36-283" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-284"><a href="#cb36-284" aria-hidden="true" tabindex="-1"></a>go_res <span class="ot">&lt;-</span> go_states<span class="sc">$</span>result</span>
-<span id="cb36-285"><a href="#cb36-285" aria-hidden="true" tabindex="-1"></a>go_res <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(query) <span class="sc">%&gt;%</span> <span class="fu">slice_min</span>(p_value, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb36-286"><a href="#cb36-286" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(query, term_name, p_value, intersection_size, term_size)</span>
-<span id="cb36-287"><a href="#cb36-287" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-288"><a href="#cb36-288" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-291"><a href="#cb36-291" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-292"><a href="#cb36-292" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
-<span id="cb36-293"><a href="#cb36-293" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 8</span></span>
-<span id="cb36-294"><a href="#cb36-294" aria-hidden="true" tabindex="-1"></a>top_go <span class="ot">&lt;-</span> go_res <span class="sc">%&gt;%</span></span>
-<span id="cb36-295"><a href="#cb36-295" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term_size <span class="sc">&lt;=</span> <span class="dv">500</span>) <span class="sc">%&gt;%</span>  <span class="co"># remove very general terms</span></span>
-<span id="cb36-296"><a href="#cb36-296" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(query) <span class="sc">%&gt;%</span> <span class="fu">slice_min</span>(p_value, <span class="at">n =</span> <span class="dv">8</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span> <span class="fu">ungroup</span>()</span>
-<span id="cb36-297"><a href="#cb36-297" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-298"><a href="#cb36-298" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(top_go, <span class="fu">aes</span>(<span class="at">x =</span> <span class="sc">-</span><span class="fu">log10</span>(p_value), <span class="at">y =</span> <span class="fu">reorder</span>(term_name, <span class="sc">-</span><span class="fu">log10</span>(p_value)), <span class="at">size =</span> intersection_size)) <span class="sc">+</span></span>
-<span id="cb36-299"><a href="#cb36-299" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">&quot;steelblue&quot;</span>) <span class="sc">+</span></span>
-<span id="cb36-300"><a href="#cb36-300" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> query, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>) <span class="sc">+</span></span>
-<span id="cb36-301"><a href="#cb36-301" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb36-302"><a href="#cb36-302" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;-log10(adjusted p-value)&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">size =</span> <span class="st">&quot;Genes&quot;</span>)</span>
-<span id="cb36-303"><a href="#cb36-303" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-304"><a href="#cb36-304" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-305"><a href="#cb36-305" aria-hidden="true" tabindex="-1"></a>**Observations**</span>
-<span id="cb36-306"><a href="#cb36-306" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-307"><a href="#cb36-307" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MES-like : hypoxia, angiogenesis and wound healing.** The strongest signal of the whole analysis (response to hypoxia, adjusted p \~ 1e-17). The top marker genes are classic hypoxia-induced genes (ADM, ANGPTL4, NDRG1, CA12, SERPINE1). Even if MES1 is the most frequent module, the MES-like cells of this tumour are clearly hypoxic, which fits the link between the MES state and hypoxia described by Neftel et al. They probably come from poorly oxygenated areas of the tumour (e.g. around necrosis).</span>
-<span id="cb36-308"><a href="#cb36-308" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-309"><a href="#cb36-309" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**AC-like : glial differentiation and gliogenesis.** The markers are astrocyte genes (ATP1A2, BCAN, KCNJ10, AQP1). Some myelination terms also come up, with fewer genes, they are probably driven by genes shared with oligodendrocyte lineage cells.</span>
-<span id="cb36-310"><a href="#cb36-310" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-311"><a href="#cb36-311" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**NPC-like : neurogenesis and epigenetic regulation.** The markers are neuronal / developmental genes (CRABP1, ONECUT2, GRIK2, CPLX1). Cell cycle terms are also found in the full table, consistent with the high fraction of cycling cells in this state.</span>
-<span id="cb36-312"><a href="#cb36-312" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-313"><a href="#cb36-313" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Overall, GO gives each state a coherent biological identity : **a hypoxic / angiogenic MES-like compartment, a glial AC-like compartment and a proliferating, neurodevelopmental NPC-like compartment.**</span>
-<span id="cb36-314"><a href="#cb36-314" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-315"><a href="#cb36-315" aria-hidden="true" tabindex="-1"></a>**Limits of this enrichment**</span>
-<span id="cb36-316"><a href="#cb36-316" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-317"><a href="#cb36-317" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Partly circular : the states are defined by gene lists, so the marker genes of each state overlap these lists. GO is used to describe the states, not to prove them.</span>
-<span id="cb36-318"><a href="#cb36-318" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-319"><a href="#cb36-319" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Cells of a single sample are not independent replicates, the p-values are inflated. The results are exploratory.</span>
-<span id="cb36-320"><a href="#cb36-320" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-321"><a href="#cb36-321" aria-hidden="true" tabindex="-1"></a>we add the states to the full object (NA for non-malignant cells) and save</span>
-<span id="cb36-322"><a href="#cb36-322" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-325"><a href="#cb36-325" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-326"><a href="#cb36-326" aria-hidden="true" tabindex="-1"></a>new_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, <span class="fu">names</span>(modules)), <span class="st">&quot;neftel_module&quot;</span>, <span class="st">&quot;neftel_state&quot;</span>, <span class="st">&quot;cycling&quot;</span>, <span class="st">&quot;neftel_x&quot;</span>, <span class="st">&quot;neftel_y&quot;</span>)</span>
-<span id="cb36-327"><a href="#cb36-327" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-328"><a href="#cb36-328" aria-hidden="true" tabindex="-1"></a>neftel_meta <span class="ot">&lt;-</span> tumour<span class="sc">@</span>meta.data[<span class="fu">colnames</span>(sobjFiltrd), new_cols]  <span class="co"># NA rows for non-malignant cells</span></span>
-<span id="cb36-329"><a href="#cb36-329" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(neftel_meta) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(sobjFiltrd)</span>
-<span id="cb36-330"><a href="#cb36-330" aria-hidden="true" tabindex="-1"></a>sobjFiltrd <span class="ot">&lt;-</span> <span class="fu">AddMetaData</span>(sobjFiltrd, neftel_meta)</span>
-<span id="cb36-331"><a href="#cb36-331" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-332"><a href="#cb36-332" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(sobjFiltrd<span class="sc">$</span>neftel_state, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span>
-<span id="cb36-333"><a href="#cb36-333" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-334"><a href="#cb36-334" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(sobjFiltrd, <span class="at">file =</span> <span class="fu">paste0</span>(<span class="st">&#39;../data/processed_data/&#39;</span>, sample.name, <span class="st">&#39;_STATES.rda&#39;</span>))</span>
-<span id="cb36-335"><a href="#cb36-335" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb36-336"><a href="#cb36-336" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb36-339"><a href="#cb36-339" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb36-340"><a href="#cb36-340" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
-<span id="cb36-341"><a href="#cb36-341" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-107"><a href="#cb36-107" aria-hidden="true" tabindex="-1"></a><span class="co"># AddModuleScore names the columns neftel_1, neftel_2... we rename them score_MES1, score_NPC1...</span></span>
+<span id="cb36-108"><a href="#cb36-108" aria-hidden="true" tabindex="-1"></a><span class="co"># (not just &quot;NPC1&quot; because NPC1 and NPC2 are also gene names)</span></span>
+<span id="cb36-109"><a href="#cb36-109" aria-hidden="true" tabindex="-1"></a>score_cols <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;neftel_&quot;</span>, <span class="fu">seq_along</span>(modules))</span>
+<span id="cb36-110"><a href="#cb36-110" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(tumour<span class="sc">@</span>meta.data)[<span class="fu">match</span>(score_cols, <span class="fu">names</span>(tumour<span class="sc">@</span>meta.data))] <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, <span class="fu">names</span>(modules))</span>
+<span id="cb36-111"><a href="#cb36-111" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-112"><a href="#cb36-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-113"><a href="#cb36-113" aria-hidden="true" tabindex="-1"></a>**State assignment**</span>
+<span id="cb36-114"><a href="#cb36-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-115"><a href="#cb36-115" aria-hidden="true" tabindex="-1"></a>Each cell is assigned to the meta-module with the highest score (cell cycle modules excluded), then MES1/MES2 are merged into MES-like and NPC1/NPC2 into NPC-like.</span>
+<span id="cb36-116"><a href="#cb36-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-119"><a href="#cb36-119" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-120"><a href="#cb36-120" aria-hidden="true" tabindex="-1"></a>states <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;MES1&quot;</span>, <span class="st">&quot;MES2&quot;</span>, <span class="st">&quot;AC&quot;</span>, <span class="st">&quot;OPC&quot;</span>, <span class="st">&quot;NPC1&quot;</span>, <span class="st">&quot;NPC2&quot;</span>)</span>
+<span id="cb36-121"><a href="#cb36-121" aria-hidden="true" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(tumour<span class="sc">@</span>meta.data[, <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, states)])</span>
+<span id="cb36-122"><a href="#cb36-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-123"><a href="#cb36-123" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_module <span class="ot">&lt;-</span> states[<span class="fu">max.col</span>(sc, <span class="at">ties.method =</span> <span class="st">&quot;first&quot;</span>)]</span>
+<span id="cb36-124"><a href="#cb36-124" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_state <span class="ot">&lt;-</span> <span class="fu">recode</span>(tumour<span class="sc">$</span>neftel_module,</span>
+<span id="cb36-125"><a href="#cb36-125" aria-hidden="true" tabindex="-1"></a>                              <span class="at">MES1 =</span> <span class="st">&quot;MES-like&quot;</span>, <span class="at">MES2 =</span> <span class="st">&quot;MES-like&quot;</span>, <span class="at">AC =</span> <span class="st">&quot;AC-like&quot;</span>,</span>
+<span id="cb36-126"><a href="#cb36-126" aria-hidden="true" tabindex="-1"></a>                              <span class="at">OPC =</span> <span class="st">&quot;OPC-like&quot;</span>, <span class="at">NPC1 =</span> <span class="st">&quot;NPC-like&quot;</span>, <span class="at">NPC2 =</span> <span class="st">&quot;NPC-like&quot;</span>)</span>
+<span id="cb36-127"><a href="#cb36-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-128"><a href="#cb36-128" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(tumour<span class="sc">$</span>neftel_state)</span>
+<span id="cb36-129"><a href="#cb36-129" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(tumour<span class="sc">$</span>neftel_state)), <span class="dv">1</span>)</span>
+<span id="cb36-130"><a href="#cb36-130" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-131"><a href="#cb36-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-132"><a href="#cb36-132" aria-hidden="true" tabindex="-1"></a>**Cycling cells**</span>
+<span id="cb36-133"><a href="#cb36-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-134"><a href="#cb36-134" aria-hidden="true" tabindex="-1"></a>As in the paper, the distribution of each cell cycle score is fitted to a normal distribution, a cell is cycling if its G1/S or G2/M score is above the P <span class="sc">\&lt;</span> 0.001 threshold.</span>
+<span id="cb36-135"><a href="#cb36-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-138"><a href="#cb36-138" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-139"><a href="#cb36-139" aria-hidden="true" tabindex="-1"></a>is_high <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">pnorm</span>(x, <span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x), <span class="at">lower.tail =</span> <span class="cn">FALSE</span>) <span class="sc">&lt;</span> <span class="fl">0.001</span></span>
+<span id="cb36-140"><a href="#cb36-140" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>cycling <span class="ot">&lt;-</span> <span class="fu">is_high</span>(tumour<span class="sc">$</span>score_G1_S) <span class="sc">|</span> <span class="fu">is_high</span>(tumour<span class="sc">$</span>score_G2_M)</span>
+<span id="cb36-141"><a href="#cb36-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-142"><a href="#cb36-142" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(tumour<span class="sc">$</span>neftel_state, tumour<span class="sc">$</span>cycling)</span>
+<span id="cb36-143"><a href="#cb36-143" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-144"><a href="#cb36-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-145"><a href="#cb36-145" aria-hidden="true" tabindex="-1"></a>**Results per state**</span>
+<span id="cb36-146"><a href="#cb36-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-149"><a href="#cb36-149" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-150"><a href="#cb36-150" aria-hidden="true" tabindex="-1"></a>state_summary <span class="ot">&lt;-</span> tumour<span class="sc">@</span>meta.data <span class="sc">%&gt;%</span></span>
+<span id="cb36-151"><a href="#cb36-151" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(neftel_state) <span class="sc">%&gt;%</span></span>
+<span id="cb36-152"><a href="#cb36-152" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb36-153"><a href="#cb36-153" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_tumour =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">n</span>() <span class="sc">/</span> <span class="fu">ncol</span>(tumour), <span class="dv">1</span>),</span>
+<span id="cb36-154"><a href="#cb36-154" aria-hidden="true" tabindex="-1"></a>            <span class="at">pct_cycling =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(cycling), <span class="dv">1</span>),</span>
+<span id="cb36-155"><a href="#cb36-155" aria-hidden="true" tabindex="-1"></a>            <span class="at">main_module =</span> <span class="fu">names</span>(<span class="fu">which.max</span>(<span class="fu">table</span>(neftel_module)))) <span class="sc">%&gt;%</span></span>
+<span id="cb36-156"><a href="#cb36-156" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n))</span>
+<span id="cb36-157"><a href="#cb36-157" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-158"><a href="#cb36-158" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(state_summary, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Neftel state&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;% of tumour cells&quot;</span>, <span class="st">&quot;% cycling&quot;</span>, <span class="st">&quot;Main module&quot;</span>))</span>
+<span id="cb36-159"><a href="#cb36-159" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-160"><a href="#cb36-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-161"><a href="#cb36-161" aria-hidden="true" tabindex="-1"></a>**Interpretation**</span>
+<span id="cb36-162"><a href="#cb36-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-163"><a href="#cb36-163" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**This tumour is dominated by MES-like (\~40%) and NPC-like (\~33%) cells, with a large AC-like part (\~26%)**. OPC-like cells are almost absent (\~1%, 19 cells).</span>
+<span id="cb36-164"><a href="#cb36-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-165"><a href="#cb36-165" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>MES1 is more frequent than MES2. In the paper, MES2 is the module linked to hypoxia (its top gene is HILPDA, a hypoxia-induced gene).</span>
+<span id="cb36-166"><a href="#cb36-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-167"><a href="#cb36-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Cycling cells are mostly NPC-like** (\~10% of NPC-like cells vs \~2-3% of MES-like and AC-like). This agrees with Neftel et al., where cycling is highest in the OPC-like and NPC-like states.</span>
+<span id="cb36-168"><a href="#cb36-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-169"><a href="#cb36-169" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The 19 OPC-like cells mostly come from the OPC cluster, where inferCNV called only 16% of the cells malignant. They may be normal OPC slightly above the CNV threshold, so we don&#39;t interpret this state.</span>
+<span id="cb36-170"><a href="#cb36-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-171"><a href="#cb36-171" aria-hidden="true" tabindex="-1"></a>**Two-dimensional representation (Neftel Figure 3)**</span>
+<span id="cb36-172"><a href="#cb36-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-173"><a href="#cb36-173" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>y-axis : D = max(OPC, NPC) - max(AC, MES), D <span class="sc">\&gt;</span> 0 for OPC/NPC cells and D <span class="sc">\&lt;</span> 0 for AC/MES cells</span>
+<span id="cb36-174"><a href="#cb36-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-175"><a href="#cb36-175" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>x-axis : log2(<span class="sc">\|</span>difference<span class="sc">\|</span> + 1) between the two states of each half, OPC and AC on the left, NPC and MES on the right</span>
+<span id="cb36-176"><a href="#cb36-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-179"><a href="#cb36-179" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-180"><a href="#cb36-180" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> tumour<span class="sc">@</span>meta.data</span>
+<span id="cb36-181"><a href="#cb36-181" aria-hidden="true" tabindex="-1"></a>sc_mes <span class="ot">&lt;-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_MES1, md<span class="sc">$</span>score_MES2)</span>
+<span id="cb36-182"><a href="#cb36-182" aria-hidden="true" tabindex="-1"></a>sc_npc <span class="ot">&lt;-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_NPC1, md<span class="sc">$</span>score_NPC2)</span>
+<span id="cb36-183"><a href="#cb36-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-184"><a href="#cb36-184" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>D <span class="ot">&lt;-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_OPC, sc_npc) <span class="sc">-</span> <span class="fu">pmax</span>(md<span class="sc">$</span>score_AC, sc_mes)</span>
+<span id="cb36-185"><a href="#cb36-185" aria-hidden="true" tabindex="-1"></a>md<span class="sc">$</span>x <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(md<span class="sc">$</span>D <span class="sc">&gt;</span> <span class="dv">0</span>,</span>
+<span id="cb36-186"><a href="#cb36-186" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sign</span>(sc_npc <span class="sc">-</span> md<span class="sc">$</span>score_OPC) <span class="sc">*</span> <span class="fu">log2</span>(<span class="fu">abs</span>(sc_npc <span class="sc">-</span> md<span class="sc">$</span>score_OPC) <span class="sc">+</span> <span class="dv">1</span>),</span>
+<span id="cb36-187"><a href="#cb36-187" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sign</span>(sc_mes <span class="sc">-</span> md<span class="sc">$</span>score_AC) <span class="sc">*</span> <span class="fu">log2</span>(<span class="fu">abs</span>(sc_mes <span class="sc">-</span> md<span class="sc">$</span>score_AC) <span class="sc">+</span> <span class="dv">1</span>))</span>
+<span id="cb36-188"><a href="#cb36-188" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_x <span class="ot">&lt;-</span> md<span class="sc">$</span>x</span>
+<span id="cb36-189"><a href="#cb36-189" aria-hidden="true" tabindex="-1"></a>tumour<span class="sc">$</span>neftel_y <span class="ot">&lt;-</span> md<span class="sc">$</span>D</span>
+<span id="cb36-190"><a href="#cb36-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-191"><a href="#cb36-191" aria-hidden="true" tabindex="-1"></a>quadrants <span class="ot">&lt;-</span> <span class="fu">annotate</span>(<span class="st">&quot;text&quot;</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">max</span>(<span class="fu">abs</span>(md<span class="sc">$</span>x)), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>) <span class="sc">*</span> <span class="fu">max</span>(<span class="fu">abs</span>(md<span class="sc">$</span>D)),</span>
+<span id="cb36-192"><a href="#cb36-192" aria-hidden="true" tabindex="-1"></a>                      <span class="at">label =</span> <span class="fu">c</span>(<span class="st">&quot;OPC-like&quot;</span>, <span class="st">&quot;NPC-like&quot;</span>, <span class="st">&quot;AC-like&quot;</span>, <span class="st">&quot;MES-like&quot;</span>), <span class="at">hjust =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">fontface =</span> <span class="st">&quot;bold&quot;</span>)</span>
+<span id="cb36-193"><a href="#cb36-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-194"><a href="#cb36-194" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(md, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> D, <span class="at">colour =</span> neftel_state)) <span class="sc">+</span></span>
+<span id="cb36-195"><a href="#cb36-195" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb36-196"><a href="#cb36-196" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb36-197"><a href="#cb36-197" aria-hidden="true" tabindex="-1"></a>  quadrants <span class="sc">+</span> <span class="fu">theme_classic</span>() <span class="sc">+</span></span>
+<span id="cb36-198"><a href="#cb36-198" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Relative meta-module score&quot;</span>, <span class="at">y =</span> <span class="st">&quot;D&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;Neftel state&quot;</span>)</span>
+<span id="cb36-199"><a href="#cb36-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-200"><a href="#cb36-200" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(md, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> D, <span class="at">colour =</span> celltype)) <span class="sc">+</span></span>
+<span id="cb36-201"><a href="#cb36-201" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb36-202"><a href="#cb36-202" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb36-203"><a href="#cb36-203" aria-hidden="true" tabindex="-1"></a>  quadrants <span class="sc">+</span> <span class="fu">theme_classic</span>() <span class="sc">+</span></span>
+<span id="cb36-204"><a href="#cb36-204" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Relative meta-module score&quot;</span>, <span class="at">y =</span> <span class="st">&quot;D&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;Cluster annotation&quot;</span>)</span>
+<span id="cb36-205"><a href="#cb36-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-206"><a href="#cb36-206" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(md[<span class="fu">order</span>(md<span class="sc">$</span>cycling), ], <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> D, <span class="at">colour =</span> cycling)) <span class="sc">+</span></span>
+<span id="cb36-207"><a href="#cb36-207" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb36-208"><a href="#cb36-208" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;FALSE&quot;</span> <span class="ot">=</span> <span class="st">&quot;grey80&quot;</span>, <span class="st">&quot;TRUE&quot;</span> <span class="ot">=</span> <span class="st">&quot;red&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb36-209"><a href="#cb36-209" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb36-210"><a href="#cb36-210" aria-hidden="true" tabindex="-1"></a>  quadrants <span class="sc">+</span> <span class="fu">theme_classic</span>() <span class="sc">+</span></span>
+<span id="cb36-211"><a href="#cb36-211" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Relative meta-module score&quot;</span>, <span class="at">y =</span> <span class="st">&quot;D&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;Cycling&quot;</span>)</span>
+<span id="cb36-212"><a href="#cb36-212" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-213"><a href="#cb36-213" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-214"><a href="#cb36-214" aria-hidden="true" tabindex="-1"></a>**Observations on the 2D plots**</span>
+<span id="cb36-215"><a href="#cb36-215" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-216"><a href="#cb36-216" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The NPC-like cells form a distinct group** in the top-right quadrant, which matches the Tumour NPC-like cluster.</span>
+<span id="cb36-217"><a href="#cb36-217" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-218"><a href="#cb36-218" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**The AC-like and MES-like cells form a continuum** in the bottom half : there is no gap between the two states, cells are spread from AC-like to MES-like. The Tumour MES-like cluster covers both quadrants (60% MES-like, 38% AC-like). This fits the AC/MES plasticity described by Neftel et al. : GBmap called this whole cluster MES-like, the Neftel scores show it also contains an AC-like component.</span>
+<span id="cb36-219"><a href="#cb36-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-220"><a href="#cb36-220" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Many cells are close to the axes, i.e. between two states : the median difference between the best and the second best score is only \~0.19. We did not call hybrid cells, because the paper&#39;s criteria (e.g. a score <span class="sc">\&gt;</span> 1) depend on their score scale (log2(TPM/10+1)), which is different from ours.</span>
+<span id="cb36-221"><a href="#cb36-221" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-222"><a href="#cb36-222" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The cycling cells (red) are concentrated in the NPC-like quadrant.</span>
+<span id="cb36-223"><a href="#cb36-223" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-224"><a href="#cb36-224" aria-hidden="true" tabindex="-1"></a>**Comparison with the clusters and GBmap**</span>
+<span id="cb36-225"><a href="#cb36-225" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-228"><a href="#cb36-228" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-229"><a href="#cb36-229" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">cluster =</span> tumour<span class="sc">$</span>celltype, <span class="at">neftel =</span> tumour<span class="sc">$</span>neftel_state)</span>
+<span id="cb36-230"><a href="#cb36-230" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-231"><a href="#cb36-231" aria-hidden="true" tabindex="-1"></a><span class="fu">DimPlot</span>(tumour, <span class="at">group.by =</span> <span class="st">&quot;neftel_state&quot;</span>, <span class="at">label =</span> <span class="cn">TRUE</span>, <span class="at">repel =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb36-232"><a href="#cb36-232" aria-hidden="true" tabindex="-1"></a><span class="fu">FeaturePlot</span>(tumour, <span class="at">features =</span> <span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, states), <span class="at">ncol =</span> <span class="dv">3</span>)</span>
+<span id="cb36-233"><a href="#cb36-233" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-234"><a href="#cb36-234" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-235"><a href="#cb36-235" aria-hidden="true" tabindex="-1"></a>**Observations**</span>
+<span id="cb36-236"><a href="#cb36-236" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-237"><a href="#cb36-237" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Tumour NPC-like cluster : 74% NPC-like, the rest MES-like (16%) or AC-like (9%).</span>
+<span id="cb36-238"><a href="#cb36-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-239"><a href="#cb36-239" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Tumour MES-like cluster : 60% MES-like and 38% AC-like, the AC-like cells are on one side of the cluster on the UMAP.</span>
+<span id="cb36-240"><a href="#cb36-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-241"><a href="#cb36-241" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Unclear cluster : a mix of all states (49% MES-like, 30% AC-like, 17% NPC-like), which fits low quality tumour cells with no clear identity.</span>
+<span id="cb36-242"><a href="#cb36-242" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-243"><a href="#cb36-243" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>On the UMAP, the MES1/MES2 and AC scores overlap in the same area, while NPC1/NPC2 are higher in the NPC-like cluster.</span>
+<span id="cb36-244"><a href="#cb36-244" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-245"><a href="#cb36-245" aria-hidden="true" tabindex="-1"></a>**Limits**</span>
+<span id="cb36-246"><a href="#cb36-246" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-247"><a href="#cb36-247" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The state of each cell is the module with the highest score, cells between two states are forced into one of them.</span>
+<span id="cb36-248"><a href="#cb36-248" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-249"><a href="#cb36-249" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>A single tumour : the proportions describe this sample only, and depend on the dissociation (some cell states may survive it better than others).</span>
+<span id="cb36-250"><a href="#cb36-250" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-251"><a href="#cb36-251" aria-hidden="true" tabindex="-1"></a><span class="fu">## GO enrichment of the tumour states</span></span>
+<span id="cb36-252"><a href="#cb36-252" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-253"><a href="#cb36-253" aria-hidden="true" tabindex="-1"></a>To see which biological processes characterise each state in this tumour, we look for the genes over-expressed in each state (vs the other malignant cells) and run a GO enrichment (Biological Process) with g:Profiler. OPC-like cells are excluded (only 19 cells).</span>
+<span id="cb36-254"><a href="#cb36-254" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-257"><a href="#cb36-257" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-258"><a href="#cb36-258" aria-hidden="true" tabindex="-1"></a>tumour_go <span class="ot">&lt;-</span> <span class="fu">subset</span>(tumour, <span class="at">subset =</span> neftel_state <span class="sc">!=</span> <span class="st">&quot;OPC-like&quot;</span>)</span>
+<span id="cb36-259"><a href="#cb36-259" aria-hidden="true" tabindex="-1"></a><span class="fu">Idents</span>(tumour_go) <span class="ot">&lt;-</span> <span class="st">&quot;neftel_state&quot;</span></span>
+<span id="cb36-260"><a href="#cb36-260" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-261"><a href="#cb36-261" aria-hidden="true" tabindex="-1"></a>state_markers <span class="ot">&lt;-</span> <span class="fu">FindAllMarkers</span>(tumour_go, <span class="at">only.pos =</span> <span class="cn">TRUE</span>, <span class="at">min.pct =</span> <span class="fl">0.25</span>,</span>
+<span id="cb36-262"><a href="#cb36-262" aria-hidden="true" tabindex="-1"></a>                                <span class="at">logfc.threshold =</span> <span class="fl">0.5</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb36-263"><a href="#cb36-263" aria-hidden="true" tabindex="-1"></a>state_markers <span class="ot">&lt;-</span> state_markers <span class="sc">%&gt;%</span> <span class="fu">filter</span>(p_val_adj <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb36-264"><a href="#cb36-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-265"><a href="#cb36-265" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(state_markers<span class="sc">$</span>cluster)</span>
+<span id="cb36-266"><a href="#cb36-266" aria-hidden="true" tabindex="-1"></a>state_markers <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(cluster) <span class="sc">%&gt;%</span> <span class="fu">slice_max</span>(avg_log2FC, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb36-267"><a href="#cb36-267" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">top_genes =</span> <span class="fu">paste</span>(gene, <span class="at">collapse =</span> <span class="st">&quot;, &quot;</span>))</span>
+<span id="cb36-268"><a href="#cb36-268" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-269"><a href="#cb36-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-270"><a href="#cb36-270" aria-hidden="true" tabindex="-1"></a>The background (gene universe) is the set of genes detected in the malignant cells, not the whole genome : Flex only measures the genes of its probe panel, using the whole genome would bias the enrichment.</span>
+<span id="cb36-271"><a href="#cb36-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-274"><a href="#cb36-274" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-275"><a href="#cb36-275" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gprofiler2)</span>
+<span id="cb36-276"><a href="#cb36-276" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-277"><a href="#cb36-277" aria-hidden="true" tabindex="-1"></a>detected <span class="ot">&lt;-</span> <span class="fu">rownames</span>(tumour_go)[Matrix<span class="sc">::</span><span class="fu">rowSums</span>(<span class="fu">GetAssayData</span>(tumour_go, <span class="at">layer =</span> <span class="st">&quot;counts&quot;</span>) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">&gt;=</span> <span class="dv">10</span>]</span>
+<span id="cb36-278"><a href="#cb36-278" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-279"><a href="#cb36-279" aria-hidden="true" tabindex="-1"></a>gene_lists <span class="ot">&lt;-</span> <span class="fu">split</span>(state_markers<span class="sc">$</span>gene, state_markers<span class="sc">$</span>cluster)</span>
+<span id="cb36-280"><a href="#cb36-280" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-281"><a href="#cb36-281" aria-hidden="true" tabindex="-1"></a>go_states <span class="ot">&lt;-</span> <span class="fu">gost</span>(<span class="at">query =</span> gene_lists, <span class="at">organism =</span> <span class="st">&quot;hsapiens&quot;</span>, <span class="at">sources =</span> <span class="st">&quot;GO:BP&quot;</span>,</span>
+<span id="cb36-282"><a href="#cb36-282" aria-hidden="true" tabindex="-1"></a>                  <span class="at">custom_bg =</span> detected, <span class="at">domain_scope =</span> <span class="st">&quot;custom&quot;</span>,</span>
+<span id="cb36-283"><a href="#cb36-283" aria-hidden="true" tabindex="-1"></a>                  <span class="at">correction_method =</span> <span class="st">&quot;g_SCS&quot;</span>, <span class="at">multi_query =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb36-284"><a href="#cb36-284" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-285"><a href="#cb36-285" aria-hidden="true" tabindex="-1"></a>go_res <span class="ot">&lt;-</span> go_states<span class="sc">$</span>result</span>
+<span id="cb36-286"><a href="#cb36-286" aria-hidden="true" tabindex="-1"></a>go_res <span class="sc">%&gt;%</span> <span class="fu">group_by</span>(query) <span class="sc">%&gt;%</span> <span class="fu">slice_min</span>(p_value, <span class="at">n =</span> <span class="dv">10</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb36-287"><a href="#cb36-287" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(query, term_name, p_value, intersection_size, term_size)</span>
+<span id="cb36-288"><a href="#cb36-288" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-289"><a href="#cb36-289" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-292"><a href="#cb36-292" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-293"><a href="#cb36-293" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-width: 10</span></span>
+<span id="cb36-294"><a href="#cb36-294" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-height: 8</span></span>
+<span id="cb36-295"><a href="#cb36-295" aria-hidden="true" tabindex="-1"></a>top_go <span class="ot">&lt;-</span> go_res <span class="sc">%&gt;%</span></span>
+<span id="cb36-296"><a href="#cb36-296" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term_size <span class="sc">&lt;=</span> <span class="dv">500</span>) <span class="sc">%&gt;%</span>  <span class="co"># remove very general terms</span></span>
+<span id="cb36-297"><a href="#cb36-297" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(query) <span class="sc">%&gt;%</span> <span class="fu">slice_min</span>(p_value, <span class="at">n =</span> <span class="dv">8</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span> <span class="fu">ungroup</span>()</span>
+<span id="cb36-298"><a href="#cb36-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-299"><a href="#cb36-299" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(top_go, <span class="fu">aes</span>(<span class="at">x =</span> <span class="sc">-</span><span class="fu">log10</span>(p_value), <span class="at">y =</span> <span class="fu">reorder</span>(term_name, <span class="sc">-</span><span class="fu">log10</span>(p_value)), <span class="at">size =</span> intersection_size)) <span class="sc">+</span></span>
+<span id="cb36-300"><a href="#cb36-300" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">&quot;steelblue&quot;</span>) <span class="sc">+</span></span>
+<span id="cb36-301"><a href="#cb36-301" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> query, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>) <span class="sc">+</span></span>
+<span id="cb36-302"><a href="#cb36-302" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb36-303"><a href="#cb36-303" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;-log10(adjusted p-value)&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">size =</span> <span class="st">&quot;Genes&quot;</span>)</span>
+<span id="cb36-304"><a href="#cb36-304" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-305"><a href="#cb36-305" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-306"><a href="#cb36-306" aria-hidden="true" tabindex="-1"></a>**Observations**</span>
+<span id="cb36-307"><a href="#cb36-307" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-308"><a href="#cb36-308" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MES-like : hypoxia, angiogenesis and wound healing.** The strongest signal of the whole analysis (response to hypoxia, adjusted p \~ 1e-17). The top marker genes are classic hypoxia-induced genes (ADM, ANGPTL4, NDRG1, CA12, SERPINE1). Even if MES1 is the most frequent module, the MES-like cells of this tumour are clearly hypoxic, which fits the link between the MES state and hypoxia described by Neftel et al. They probably come from poorly oxygenated areas of the tumour (e.g. around necrosis).</span>
+<span id="cb36-309"><a href="#cb36-309" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-310"><a href="#cb36-310" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**AC-like : glial differentiation and gliogenesis.** The markers are astrocyte genes (ATP1A2, BCAN, KCNJ10, AQP1). Some myelination terms also come up, with fewer genes, they are probably driven by genes shared with oligodendrocyte lineage cells.</span>
+<span id="cb36-311"><a href="#cb36-311" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-312"><a href="#cb36-312" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**NPC-like : neurogenesis and epigenetic regulation.** The markers are neuronal / developmental genes (CRABP1, ONECUT2, GRIK2, CPLX1). Cell cycle terms are also found in the full table, consistent with the high fraction of cycling cells in this state.</span>
+<span id="cb36-313"><a href="#cb36-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-314"><a href="#cb36-314" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Overall, GO gives each state a coherent biological identity : **a hypoxic / angiogenic MES-like compartment, a glial AC-like compartment and a proliferating, neurodevelopmental NPC-like compartment.**</span>
+<span id="cb36-315"><a href="#cb36-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-316"><a href="#cb36-316" aria-hidden="true" tabindex="-1"></a>**Limits of this enrichment**</span>
+<span id="cb36-317"><a href="#cb36-317" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-318"><a href="#cb36-318" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Partly circular : the states are defined by gene lists, so the marker genes of each state overlap these lists. GO is used to describe the states, not to prove them.</span>
+<span id="cb36-319"><a href="#cb36-319" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-320"><a href="#cb36-320" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Cells of a single sample are not independent replicates, the p-values are inflated. The results are exploratory.</span>
+<span id="cb36-321"><a href="#cb36-321" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-322"><a href="#cb36-322" aria-hidden="true" tabindex="-1"></a>we add the states to the full object (NA for non-malignant cells) and save</span>
+<span id="cb36-323"><a href="#cb36-323" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-326"><a href="#cb36-326" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-327"><a href="#cb36-327" aria-hidden="true" tabindex="-1"></a>new_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;score_&quot;</span>, <span class="fu">names</span>(modules)), <span class="st">&quot;neftel_module&quot;</span>, <span class="st">&quot;neftel_state&quot;</span>, <span class="st">&quot;cycling&quot;</span>, <span class="st">&quot;neftel_x&quot;</span>, <span class="st">&quot;neftel_y&quot;</span>)</span>
+<span id="cb36-328"><a href="#cb36-328" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-329"><a href="#cb36-329" aria-hidden="true" tabindex="-1"></a>neftel_meta <span class="ot">&lt;-</span> tumour<span class="sc">@</span>meta.data[<span class="fu">colnames</span>(sobjFiltrd), new_cols]  <span class="co"># NA rows for non-malignant cells</span></span>
+<span id="cb36-330"><a href="#cb36-330" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(neftel_meta) <span class="ot">&lt;-</span> <span class="fu">colnames</span>(sobjFiltrd)</span>
+<span id="cb36-331"><a href="#cb36-331" aria-hidden="true" tabindex="-1"></a>sobjFiltrd <span class="ot">&lt;-</span> <span class="fu">AddMetaData</span>(sobjFiltrd, neftel_meta)</span>
+<span id="cb36-332"><a href="#cb36-332" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-333"><a href="#cb36-333" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(sobjFiltrd<span class="sc">$</span>neftel_state, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span>
+<span id="cb36-334"><a href="#cb36-334" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-335"><a href="#cb36-335" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(sobjFiltrd, <span class="at">file =</span> <span class="fu">paste0</span>(<span class="st">&#39;../data/processed_data/&#39;</span>, sample.name, <span class="st">&#39;_STATES.rda&#39;</span>))</span>
+<span id="cb36-336"><a href="#cb36-336" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb36-337"><a href="#cb36-337" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-340"><a href="#cb36-340" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb36-341"><a href="#cb36-341" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb36-342"><a href="#cb36-342" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
