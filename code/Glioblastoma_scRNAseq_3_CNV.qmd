@@ -159,6 +159,9 @@ We don't use the HMM (CNV calling per region), we only need the smoothed express
 infercnv_output_dir <- "../data/infercnv_out"
 
 # Run the inferCNV workflow
+# resume_mode = FALSE forces a complete recalculation. This is important
+# when the input annotations or package versions have changed, because
+# reusing cached inferCNV intermediates can produce inconsistent profiles.
 infercnv_obj <- infercnv::run(
   infercnv_obj,
   cutoff = 0.1,
@@ -166,6 +169,7 @@ infercnv_obj <- infercnv::run(
   cluster_by_groups = TRUE,
   denoise = TRUE,
   HMM = FALSE,
+  resume_mode = FALSE,
   save_rds = FALSE,
   num_threads = 4)
 ```
