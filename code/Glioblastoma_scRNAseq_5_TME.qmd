@@ -136,15 +136,9 @@ p_origin <- DimPlot(myeloid,reduction = "umap", group.by = "origin") +
 p_clusters + p_origin
 ```
 
-The myeloid compartment was divided into five subclusters :
+The myeloid compartment was divided into five subclusters, whose sizes are printed by the table above.
 
-- cluster 0: 220 cells;
-- cluster 1: 145 cells;
-- cluster 2: 108 cells;
-- cluster 3: 84 cells;
-- cluster 4: 80 cells.
-
-The predicted origin was not distributed randomly across the UMAP. Cluster 2 was predominantly microglia-like, whereas clusters 3 and 4 were almost entirely BDM-like. Cluster 0 had a mixed predicted origin with a moderate microglial bias. Cluster 1 was predominantly BDM-like but was subsequently found to have low transcriptomic complexity and a strong contribution from ambient neural or tumour-associated RNA.
+The predicted origin was not distributed randomly across the UMAP. One subcluster was predominantly microglia-like and two others were almost entirely BDM-like, while the largest had a mixed predicted origin with a moderate microglial bias. A further subcluster was predominantly BDM-like but was subsequently found to have low transcriptomic complexity and a strong contribution from ambient neural or tumour-associated RNA.
 
 These patterns indicate that the reclustering captures both cellular origin and functional state. Origin alone is therefore insufficient to define the biological identity of each subcluster.
 
@@ -195,6 +189,9 @@ Cluster 1 differed from the other subclusters because it showed lower transcript
 # Extract the count matrix once for detection-based measurements
 myeloid_counts <- GetAssayData(myeloid, layer = "counts")
 
+# Both genes are used below as ambient-RNA indicators and must be measured
+stopifnot(all(c("GFAP", "SOX2") %in% rownames(myeloid_counts)))
+
 # Summarise transcriptomic complexity, predicted origin, tumour-associated RNA and CNV signal for each subcluster
 tam_qc <- myeloid@meta.data %>%
   mutate(GFAP = myeloid_counts["GFAP", ] > 0,
@@ -211,7 +208,7 @@ tam_qc <- myeloid@meta.data %>%
 knitr::kable(tam_qc, caption = "Quality assessment of the myeloid subclusters")
 ```
 
-GFAP is detected in most myeloid cells of every sub-cluster : GFAP is one of the most abundant transcripts of the tumour, so this is likely **ambient RNA** (free RNA from lysed tumour cells captured with the macrophages), common in FFPE / dissociated tissue. Sub-cluster 1 is more affected : half the genes and UMI of the others, GFAP in almost all cells and SOX2 in 14%, but no CNV signal (and scDblFinder doublets were already removed in the QC). It is probably made of low quality macrophages with a high fraction of ambient tumour RNA (or phagocytosed tumour material), not a true TAM type.
+GFAP is detected in most myeloid cells of every sub-cluster : GFAP is one of the most abundant transcripts of the tumour, so this is likely **ambient RNA** (free RNA from lysed tumour cells captured with the macrophages), common in FFPE / dissociated tissue. The low-quality sub-cluster is more affected : half the genes and UMI of the others, GFAP in almost all cells and SOX2 in 14%, but no CNV signal (and scDblFinder doublets were already removed in the QC). It is probably made of low quality macrophages with a high fraction of ambient tumour RNA (or phagocytosed tumour material), not a true TAM type.
 
 **Annotation of the TAM sub-clusters**
 
@@ -220,15 +217,46 @@ The myeloid subclusters were annotated by combining their microglia-versus-BDM s
 The annotations summarise the dominant transcriptional programme of each cluster and should not be interpreted as experimentally confirmed cellular functions.
 
 ```{r}
-# Assign a biological identity to each myeloid sub-cluster
-# based on its enriched marker genes.
-tam_labels <- c(
-  "0" = "Activated TAM",
-  "1" = "Low quality / ambient RNA",
-  "2" = "Microglia-like TAM",
-  "3" = "Hypoxic TAM",
-  "4" = "MRC1+ BDM"
-)
+# The sub-cluster numbers are no more stable than those of the main clustering,
+# so the labels are derived from the data rather than written against the
+# numbering (see annotation_helpers.R).
+source("annotation_helpers.R")
+
+# The low-quality population is not a biological programme and cannot be
+# matched on markers. It is identified by its QC profile instead: the lowest
+# transcriptomic complexity, together with near-ubiquitous ambient GFAP.
+lowq_cluster <- as.character(tam_qc$subcluster[which.min(tam_qc$median_genes)])
+stopifnot(tam_qc$pct_GFAP[tam_qc$subcluster == lowq_cluster] > 80)
+
+cat("Low-quality sub-cluster identified from the QC table:", lowq_cluster, "\n")
+
+# The four genuine TAM programmes are matched on their marker genes
+tam_programmes <- list(
+  "Activated TAM"      = c("EGR1", "EGR2", "EGR3", "FOSB", "NR4A3", "CCL4"),
+  "Microglia-like TAM" = c("P2RY12", "TMEM119", "CX3CR1", "SALL1"),
+  "Hypoxic TAM"        = c("ADM", "VEGFA", "SLC2A1", "EGLN3", "NDRG1", "ANGPTL4"),
+  "MRC1+ BDM"          = c("MRC1", "CD163", "SIGLEC1", "CD209", "LYVE1"))
+
+# Match the programmes on the remaining sub-clusters
+myeloid_tam <- subset(
+  myeloid,
+  cells = colnames(myeloid)[myeloid$seurat_clusters != lowq_cluster])
+
+tam_annotation <- match_labels_to_clusters(
+  myeloid_tam,
+  as.character(myeloid_tam$seurat_clusters),
+  tam_programmes,
+  unmatched_label = "Unassigned")
+
+# Audit table: one dominant value per row and per column means the programmes
+# were matched to distinct sub-clusters
+knitr::kable(round(tam_annotation$scores, 2),
+             caption = "Marker z-score of each TAM programme in each myeloid sub-cluster")
+
+# Combine the marker-matched programmes with the QC-identified low-quality cluster
+tam_labels <- c(tam_annotation$assignment,
+                setNames("Low quality / ambient RNA", lowq_cluster))
+tam_labels <- tam_labels[as.character(sort(as.integer(names(tam_labels))))]
 
 # Transfer the biological labels to the myeloid metadata
 myeloid$tam_type <- unname(
@@ -236,6 +264,7 @@ myeloid$tam_type <- unname(
 )
 
 # Check that every myeloid cell received an annotation
+stopifnot(!anyNA(myeloid$tam_type))
 table(myeloid$seurat_clusters, myeloid$tam_type, useNA = "ifany")
 
 # Display the annotated TAM subpopulation on the myeloid UMAP
@@ -244,15 +273,15 @@ DimPlot(myeloid, group.by = "tam_type", label = TRUE, repel = TRUE) + labs(title
 
 **Interpretation**
 
-- **Cluster 0 - Activated TAM** : This was the largest population containing 220 cells. It expressed activation associated genes such as `EGR1`, `EGR2`, `EGR3`, `FOSB`, `NR4A3`, and `CCL4`. Its predicted origin was mixed, with 56.4% microglia-like and 43.6% BDM-like cells. Moderate expression of `P2RY12`, `TMEM119`, `CX3CR1` and `TREM2` indicates that the activated programme partly overlaps a microglial identity.
+- **Activated TAM** : This was the largest population containing 220 cells. It expressed activation associated genes such as `EGR1`, `EGR2`, `EGR3`, `FOSB`, `NR4A3`, and `CCL4`. Its predicted origin was mixed, with 56.4% microglia-like and 43.6% BDM-like cells. Moderate expression of `P2RY12`, `TMEM119`, `CX3CR1` and `TREM2` indicates that the activated programme partly overlaps a microglial identity.
 
-- **Cluster 1 - Low quality / ambient RNA** : this cluster had the lowest median number of detected genes and UMIs. Its expression profile was strongly affected by neural and glial associated transcripts and was not interpreted as a distinct biological TAM state.
+- **Low quality / ambient RNA** : this cluster had the lowest median number of detected genes and UMIs. Its expression profile was strongly affected by neural and glial associated transcripts and was not interpreted as a distinct biological TAM state.
 
-- **Cluster 2 - Microglia-like TAM** : this cluster showed the strongest expression of `P2RY12`, `TMEM119`, `CX3CR1` and `SALL1`. Most cells were also classified as microglia-like by the origin scores.
+- **Microglia-like TAM** : this cluster showed the strongest expression of `P2RY12`, `TMEM119`, `CX3CR1` and `SALL1`. Most cells were also classified as microglia-like by the origin scores.
 
-- **Cluster 3 - Hypoxic TAM** : this predominantly BDM-like population expressed a strong hypoxia-associated programme, including `ADM`, `VEGFA`, `SLC2A1`, `EGLN3`, `NDRG1`, `ANGPTL4` and `CXCL8`. These macrophages share the hypoxia program of the MES-like tumour cells, they probably live in the same hypoxic areas.
+- **Hypoxic TAM** : this predominantly BDM-like population expressed a strong hypoxia-associated programme, including `ADM`, `VEGFA`, `SLC2A1`, `EGLN3`, `NDRG1`, `ANGPTL4` and `CXCL8`. These macrophages share the hypoxia program of the MES-like tumour cells, they probably live in the same hypoxic areas.
 
-- **Cluster 4 - MRC1+ BDM** : all cells were classified as BDM-like, with expression of `MRC1`, `CD163`, `TGFBI`, `LYZ`, `CLEC10A`, `SIGLEC1`, `CD209` and `LYVE1` , supporting an immunoregulatory bone-marrow-derived macrophage phenotype.
+- **MRC1+ BDM** : all cells were classified as BDM-like, with expression of `MRC1`, `CD163`, `TGFBI`, `LYZ`, `CLEC10A`, `SIGLEC1`, `CD209` and `LYVE1` , supporting an immunoregulatory bone-marrow-derived macrophage phenotype.
 
 Together, these results reveal the coexistence of activated, microglia-like, hypoxic and MRC1-positive BDM programmes. The predominance of BDM-like cells and the presence of hypoxic and MRC1-positive populations are compatible with an immunoregulatory TAM compartment. However, transcriptional marker expression does not directly demonstrate macrophage function.
 
@@ -352,15 +381,15 @@ ggplot(top_go_tam, aes(x = -log10(p_value), y = reorder(term_name, -log10(p_valu
 
 **Interpretation**
 
-- **Cluster 0 - Activated TAM:** enriched processes were associated with immune activation, cytokine production and leukocyte responses. Together with the expression of `CCL4`, `EGR1`, `EGR2`, `EGR3`, `FOSB` and `NR4A3`, these results support an activated macrophage programme.
+- **Activated TAM:** enriched processes were associated with immune activation, cytokine production and leukocyte responses. Together with the expression of `CCL4`, `EGR1`, `EGR2`, `EGR3`, `FOSB` and `NR4A3`, these results support an activated macrophage programme.
 
-- **Cluster 1 - Low quality / ambient RNA:** enriched terms were dominated by neural or nervous-system-associated processes and oxidative metabolism rather than macrophage-specific functions. Together with its low transcriptomic complexity and strong expression of `GFAP`, `MBP` and other neural or glial genes, this supports the interpretation of a low-quality population affected by ambient RNA or phagocytosed material.
+- **Low quality / ambient RNA:** enriched terms were dominated by neural or nervous-system-associated processes and oxidative metabolism rather than macrophage-specific functions. Together with its low transcriptomic complexity and strong expression of `GFAP`, `MBP` and other neural or glial genes, this supports the interpretation of a low-quality population affected by ambient RNA or phagocytosed material.
 
-- **Cluster 2 - Microglia-like TAM:** the enrichment profile was consistent with innate immune and myeloid-cell functions. Its microglial identity was supported more specifically by the strong expression of `P2RY12`, `TMEM119`, `CX3CR1` and `SALL1`, together with the microglia-associated module score.
+- **Microglia-like TAM:** the enrichment profile was consistent with innate immune and myeloid-cell functions. Its microglial identity was supported more specifically by the strong expression of `P2RY12`, `TMEM119`, `CX3CR1` and `SALL1`, together with the microglia-associated module score.
 
-- **Cluster 3 - Hypoxic TAM:** response to hypoxia, cellular stress and regulation of cell death were among the enriched processes. These results were consistent with the strong expression of `ADM`, `VEGFA`, `SLC2A1`, `EGLN3`, `NDRG1` and `ANGPTL4`.
+- **Hypoxic TAM:** response to hypoxia, cellular stress and regulation of cell death were among the enriched processes. These results were consistent with the strong expression of `ADM`, `VEGFA`, `SLC2A1`, `EGLN3`, `NDRG1` and `ANGPTL4`.
 
-- **Cluster 4 - MRC1+ BDM:** enriched processes were associated with immune regulation, leukocyte activation and macrophage function. Together with the expression of `MRC1`, `CD163`, `CLEC10A`, `SIGLEC1`, `CD209` and `LYVE1`, this supports an immunoregulatory bone-marrow-derived macrophage phenotype.
+- **MRC1+ BDM:** enriched processes were associated with immune regulation, leukocyte activation and macrophage function. Together with the expression of `MRC1`, `CD163`, `CLEC10A`, `SIGLEC1`, `CD209` and `LYVE1`, this supports an immunoregulatory bone-marrow-derived macrophage phenotype.
 
 Overall, the GO enrichment was consistent with the marker-based annotation of activated, microglia-like, hypoxic and MRC1-positive BDM programmes. The results for cluster 1 did not support a distinct macrophage function and instead reinforced its classification as a low-quality population affected by non-myeloid RNA.
 

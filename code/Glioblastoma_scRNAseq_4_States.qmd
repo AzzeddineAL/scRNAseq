@@ -197,7 +197,7 @@ ggplot(md[order(md$cycling), ], aes(x = x, y = D, colour = cycling)) +
 
 - **The NPC-like cells form a distinct group** in the top-right quadrant, which matches the Tumour NPC-like cluster.
 
-- **The AC-like and MES-like cells form a continuum** in the bottom half : there is no gap between the two states, cells are spread from AC-like to MES-like. The Tumour MES-like cluster covers both quadrants (60% MES-like, 38% AC-like). This fits the AC/MES plasticity described by Neftel et al. : GBmap called this whole cluster MES-like, the Neftel scores show it also contains an AC-like component.
+- **The AC-like and MES-like cells form a continuum** in the bottom half : there is no gap between the two states, cells are spread from AC-like to MES-like. The Tumour MES-like cluster covers both quadrants (roughly 57% MES-like and 40% AC-like, see the cross-table below). This fits the AC/MES plasticity described by Neftel et al. : GBmap called this whole cluster MES-like, the Neftel scores show it also contains an AC-like component.
 
 - Many cells are close to the axes, i.e. between two states : the median difference between the best and the second best score is only \~0.19. We did not call hybrid cells, because the paper's criteria (e.g. a score \> 1) depend on their score scale (log2(TPM/10+1)), which is different from ours.
 
@@ -212,13 +212,21 @@ DimPlot(tumour, group.by = "neftel_state", label = TRUE, repel = TRUE)
 FeaturePlot(tumour, features = paste0("score_", states), ncol = 3)
 ```
 
+```{r}
+# Helper used below, so that every quoted percentage is recomputed from the
+# cross-table rather than written by hand and left to go stale
+pct_state <- function(cluster, state) {
+  round(100 * mean(tumour$neftel_state[tumour$celltype == cluster] == state))
+}
+```
+
 **Observations**
 
-- Tumour NPC-like cluster : 74% NPC-like, the rest MES-like (16%) or AC-like (9%).
+- Tumour NPC-like cluster : `r pct_state("Tumour NPC-like", "NPC-like")`% NPC-like, the rest MES-like (`r pct_state("Tumour NPC-like", "MES-like")`%) or AC-like (`r pct_state("Tumour NPC-like", "AC-like")`%).
 
-- Tumour MES-like cluster : 60% MES-like and 38% AC-like, the AC-like cells are on one side of the cluster on the UMAP.
+- Tumour MES-like cluster : `r pct_state("Tumour MES-like", "MES-like")`% MES-like and `r pct_state("Tumour MES-like", "AC-like")`% AC-like, the AC-like cells are on one side of the cluster on the UMAP.
 
-- Unclear cluster : a mix of all states (49% MES-like, 30% AC-like, 17% NPC-like), which fits low quality tumour cells with no clear identity.
+- Unclear cluster : a mix of all states (`r pct_state("Unclear", "MES-like")`% MES-like, `r pct_state("Unclear", "AC-like")`% AC-like, `r pct_state("Unclear", "NPC-like")`% NPC-like), which fits low quality tumour cells with no clear identity.
 
 - On the UMAP, the MES1/MES2 and AC scores overlap in the same area, while NPC1/NPC2 are higher in the NPC-like cluster.
 
@@ -292,6 +300,8 @@ ggplot(top_go, aes(x = -log10(p_value), y = reorder(term_name, -log10(p_value)),
 - Partly circular : the states are defined by gene lists, so the marker genes of each state overlap these lists. GO is used to describe the states, not to prove them.
 
 - Cells of a single sample are not independent replicates, the p-values are inflated. The results are exploratory.
+
+- `gost()` queries the g:Profiler server online, against whichever GO release is current. The annotation version is not pinned here, so the exact p-values can change if the analysis is re-run later.
 
 we add the states to the full object (NA for non-malignant cells) and save
 

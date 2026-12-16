@@ -37,7 +37,7 @@ Installation (run once) : on Windows, install JAGS first (<https://sourceforge.n
 #| eval: false
 
 # Run these commands only once when setting up the environment
-if(!requireNamespace("BiocManager", quietly = TRUE)) {installed.packages("BiocManager")}
+if(!requireNamespace("BiocManager", quietly = TRUE)) {install.packages("BiocManager")}
   
 install.packages("rjags")
 BiocManager::install("infercnv")
@@ -86,11 +86,9 @@ ref_groups <- c("Oligodendrocytes", "Myeloid", "T/NK cells", "Vascular")
 
 # Check that every reference population is present
 stopifnot(all(ref_groups %in% unique(as.character(sobjFiltrd$celltype))))
-  
+
 # Display the number of cells in each reference population
-annotations <- data.frame(
-  row.names = colnames(sobjFiltrd),
-  celltype = as.character(sobjFiltrd$celltype))
+table(sobjFiltrd$celltype[sobjFiltrd$celltype %in% ref_groups])
 ```
 
 The remaining populations were treated as observations. Neurons, astrocytes and OPCs were not assumed to be malignant; their inferred profiles served as additional biological checks.
@@ -220,9 +218,8 @@ The processed inferCNV matrix is centred approximately around one. For each cell
 ```{r}
 # Extract the processed expression matrix from the inferCNV object
 expr <- infercnv_obj@expr.data
-# Match the processed genes to their chromosomal positions
-processed_gene_order <- infercnv_obj@gene_order[rownames(expr),,drop = FALSE]
 
+# Match the processed genes to their chromosomal positions
 chr <- infercnv_obj@gene_order[rownames(expr), "chr"]
 
 # Verify that the required chromosomes are present
@@ -289,15 +286,7 @@ A cell was classified as `Malignant` when its chr7–chr10 contrast exceeded the
 This is an operational threshold designed for this dataset. It does not prove malignancy and may fail to identify malignant cells without the classical chr7-gain/chr10-loss profile
 
 ```{r}
-# Define the populations used as non-malignant references
-ref_groups <- c(
-  "Oligodendrocytes",
-  "Myeloid",
-  "T/NK cells",
-  "Vascular"
-)
-
-# Identify reference cells
+# Identify reference cells (ref_groups was defined above)
 is_reference <- as.character(sobjFiltrd$celltype) %in% ref_groups
 
 # Calculate the 99th percentile of the reference distribution
@@ -381,25 +370,32 @@ knitr::kable(cnv_summary,col.names = c(
   caption = "CNV-based classification by annotated cell population")
 ```
 
+```{r}
+# Helpers used in the interpretation below, so that every quoted percentage is
+# recomputed from the data rather than written by hand and left to go stale
+pct_malignant_of <- function(cell_type) {
+  round(100 * mean(sobjFiltrd$cnv_status[sobjFiltrd$celltype == cell_type] ==
+                     "Malignant"), 1)
+}
+
+n_cells_of <- function(cell_type) sum(sobjFiltrd$celltype == cell_type)
+```
+
 **Interpretation**
 
 In the current dataset:
 
-- **97.4% of the NPC-like tumour cluster was classified as malignant and**
+- **`r pct_malignant_of("Tumour NPC-like")`% of the NPC-like tumour cluster and `r pct_malignant_of("Tumour MES-like")`% of the MES-like tumour cluster were classified as malignant** : the GBmap annotation is confirmed, these clusters are tumour cells.
 
-- **71.1% of the MES-like tumour cluster was classified as malignant** :
+- **About `r round(100 - pct_malignant_of("Tumour MES-like"), 1)`% of the MES-like cluster is called normal** : these can be reactive astrocytes (they look like MES-like cells but have no CNV) or tumour cells with a weaker signal close to the threshold. For the next steps we use `cnv_status` rather than the cluster label to select tumour cells.
 
-The GBmap annotation is confirmed, these clusters are tumour cells.
+- **`r pct_malignant_of("Unclear")`% of the `Unclear` cluster was classified as malignant** : this cluster is mostly made of tumour cells of lower quality (low UMI counts), not debris. Keeping it was the right choice.
 
-- **About 24% of the MES-like cluster is called normal** : these can be reactive astrocytes (they look like MES-like cells but have no CNV) or tumour cells with a weaker signal close to the threshold. For the next steps we use `cnv_status` rather than the cluster label to select tumour cells.
-
-- **66.9% of the `Unclear` cluster was classified as malignant :** this cluster is mostly made of tumour cells of lower quality (low UMI counts), not debris. Keeping it was the right choice.
-
-- **15.7% of OPCs crossed the threshold** : mostly normal OPC, not OPC-like tumour cells.
+- **`r pct_malignant_of("OPC")`% of OPCs crossed the threshold** : mostly normal OPC, not OPC-like tumour cells.
 
 - **Neurons and astrocytes (0 to 2%)** : normal, the sanity check works.
 
-- **Reference cells (1 to 6%)** : this is the expected false positive rate with a threshold at the 99th percentile of the reference. T/NK cells are a bit higher (6%) but there are only 49 cells.
+- **Reference cells (`r reference_malignant_percentage`% overall)** : this is the expected false positive rate with a threshold at the 99th percentile of the reference. T/NK cells are a bit higher (`r pct_malignant_of("T/NK cells")`%) but there are only `r n_cells_of("T/NK cells")` cells.
 
 ## **Investigation of the chromosome 12 signal**
 

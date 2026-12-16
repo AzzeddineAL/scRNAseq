@@ -185,15 +185,15 @@ number_of_clusters
 
 The tested resolutions produced:
 
-- 9 clusters at resolution 0.1;
+- `r number_of_clusters[["RNA_snn_res.0.1"]]` clusters at resolution 0.1;
 
-- 11 clusters at resolution 0.2;
+- `r number_of_clusters[["RNA_snn_res.0.2"]]` clusters at resolution 0.2;
 
-- 16 clusters at resolution 0.5;
+- `r number_of_clusters[["RNA_snn_res.0.5"]]` clusters at resolution 0.5;
 
-- 20 clusters at resolution 1;
+- `r number_of_clusters[["RNA_snn_res.1"]]` clusters at resolution 1;
 
-- 29 clusters at resolution 2.
+- `r number_of_clusters[["RNA_snn_res.2"]]` clusters at resolution 2.
 
 Resolution 0.2 was selected as a compromise between recovering the major cellular populations and avoiding excessive fragmentation
 
@@ -212,7 +212,7 @@ Idents(sobjFiltrd) <- factor(selected_clusters,levels = selected_cluster_levels)
 table(Idents(sobjFiltrd))
 ```
 
-The selected clustering contained 11 clusters, with markedly different cell numbers. Cluster size alone was not used to determine biological relevance, as rare immune or vascular populations may contain substantially fewer cells than dominant neural or tumour populations.
+The selected clustering contained `r number_of_clusters[[selected_resolution]]` clusters, with markedly different cell numbers. Cluster size alone was not used to determine biological relevance, as rare immune or vascular populations may contain substantially fewer cells than dominant neural or tumour populations.
 
 ## UMAP visualisation
 
@@ -533,37 +533,69 @@ VlnPlot(sobjFiltrd,features = c("CHI3L1","SLC17A7","MOG","ONECUT2"),
 
 Cluster labels were assigned conservatively by combining the different sources of evidence. Populations with a neural or glial expression programme were not automatically considered malignant, as glioblastoma cells can resemble normal brain cell types. Tumour-related labels therefore remain provisional until validation by CNV analysis.
 
-Cluster 6 has low UMI counts and no clear marker, but some cells express cycling genes, so we keep it as "Unclear" and let inferCNV decide.
+Labels are not assigned by cluster number. Louvain numbers its clusters by decreasing size, so two clusters of similar size can exchange their numbers between two runs of the same code, and a label vector keyed on those numbers would then mislabel both of them silently. Each population is instead matched to the cluster that expresses its canonical markers most strongly, using the helpers in `annotation_helpers.R`.
+
+The matching is one-to-one and takes the strongest pair first. Any cluster left over once every expected population has been matched is labelled `Unclear`: it has no coherent marker signature, and inferCNV decides later whether it is malignant.
 
 ```{r}
-# Restore the numerical cluster identities before renaming them
+# Load the marker-based cluster-labelling helpers
+source("annotation_helpers.R")
+
+# Canonical markers defining each expected population. These are the same
+# markers inspected in the DotPlot above, so the automatic matching can be
+# checked against the figure.
+celltype_markers <- list(
+  "Tumour MES-like"    = c("CHI3L1", "CD44", "TNC"),
+  "Excitatory neurons" = c("SLC17A7", "TBR1", "NRGN"),
+  "Myeloid"            = c("CD163", "CSF1R", "P2RY12"),
+  "Oligodendrocytes"   = c("MOG", "MOBP", "PLP1"),
+  "Tumour NPC-like"    = c("SOX4", "ONECUT2", "MYCN"),
+  "Vascular"           = c("CLDN5", "VWF", "RGS5"),
+  "Inhibitory neurons" = c("GAD1", "GAD2", "SST"),
+  "OPC"                = c("PDGFRA", "GPR17", "PCDH15"),
+  "Astrocytes"         = c("AQP4", "WIF1", "SLC39A12"),
+  "T/NK cells"         = c("CD3E", "TRAC", "GZMA"))
+
+# Restore the numerical cluster identities
 cluster_ids <- as.character(sobjFiltrd$RNA_snn_res.0.2)
 cluster_levels <- as.character(sort(as.integer(unique(cluster_ids))))
-Idents(sobjFiltrd) <- factor(cluster_ids,levels = cluster_levels)
+Idents(sobjFiltrd) <- factor(cluster_ids, levels = cluster_levels)
 
-# Assign the manually curated labels
-new_labels <- c(
-  "0" = "Tumour MES-like",
-  "1" = "Excitatory neurons",
-  "2" = "Myeloid",
-  "3" = "Oligodendrocytes",
-  "4" = "Tumour NPC-like",
-  "5" = "Vascular",
-  "6" = "Unclear",
-  "7" = "Inhibitory neurons",
-  "8" = "OPC",
-  "9" = "Astrocytes",
-  "10" = "T/NK cells")
+# Match each population to the cluster expressing its markers most strongly
+annotation <- match_labels_to_clusters(sobjFiltrd, cluster_ids, celltype_markers)
+```
 
-# Replace the cluster numbers with the curated biological labels
-sobjFiltrd <- RenameIdents(sobjFiltrd, new_labels)
+The score of every population in every cluster is reported below. A correct matching gives one clearly dominant value per row and per column; the `Unclear` cluster is the one with no strong score anywhere.
+
+```{r}
+# Audit table: marker z-score of each candidate population in each cluster
+knitr::kable(round(annotation$scores, 2),
+             caption = "Marker z-score of each candidate population in each cluster")
+
+# Resulting cluster-to-population correspondence
+knitr::kable(data.frame(cluster = names(annotation$assignment),
+                        celltype = unname(annotation$assignment)),
+             caption = "Cluster labels derived from marker expression")
+```
+
+```{r}
+# Fix the display order of the populations so that figures keep a stable
+# colour assignment between runs
+celltype_levels <- c("Tumour MES-like", "Excitatory neurons", "Myeloid",
+                     "Oligodendrocytes", "Tumour NPC-like", "Vascular",
+                     "Unclear", "Inhibitory neurons", "OPC", "Astrocytes",
+                     "T/NK cells")
 
 # Store the final annotation in the metadata
-sobjFiltrd$celltype <- Idents(sobjFiltrd)
+sobjFiltrd$celltype <- factor(unname(annotation$assignment[cluster_ids]),
+                              levels = celltype_levels)
+Idents(sobjFiltrd) <- sobjFiltrd$celltype
+
+# Every cell must carry one of the expected labels
+stopifnot(!anyNA(sobjFiltrd$celltype))
 
 # Check the number of cells assigned to each population
 table(sobjFiltrd$celltype)
-
 ```
 
 The final annotation was displayed on the UMAP. The `Unclear` label was retained for cells lacking a sufficiently coherent marker signature, rather than forcing an unsupported biological identity.
@@ -592,3 +624,8 @@ A glioblastoma contains two main populations that interact:
 - **The tumor microenvironment (TME)**: the non-tumor cells present within the tumor. In glioblastoma, these are mainly macrophages and microglia (TAMs), which can represent a large portion of the cells. Blood vessels, a small number of T lymphocytes, and infiltrated brain tissue are also found there.
 
 **The general question is therefore: in this tumor, which tumor states are present, what microenvironment surrounds them, and what signals might connect them?é**
+
+```{r}
+# Record the R version and package versions used for reproducibility
+sessionInfo()
+```
